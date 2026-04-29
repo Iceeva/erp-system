@@ -1,0 +1,16 @@
+[
+  {
+    "id": "att-001",
+    "employeeId": "emp-001",
+    "employeeName": "Alice Dupont",
+    "checkIn": "2024-07-01T08:00:00.000Z",
+    "checkOut": "2024-07-01T17:00:00.000Z"
+  },
+  {
+    "id": "att-002",
+    "employeeId": "emp-001",
+    "employeeName": "Alice Dupont",
+    "checkIn": "2024-07-02T08:15:00.000Z",
+    "checkOut": null
+  }
+]

@@ -1,0 +1,21 @@
+[
+ {
+  "companyName": "ERP Pro Entreprise",
+  "companyAddress": "Benin, Cotonou",
+  "companyPhone": "+229 01 00 00 00 00",
+  "companyEmail": "contact@erppro.com",
+  "currency": "FCFA",
+  "currencySymbol": "FCFA",
+  "taxRate": 18,
+  "taxName": "TVA",
+  "invoicePrefix": "INV",
+  "invoiceNextNumber": 3,
+  "defaultLanguage": "fr",
+  "timezone": "Africa/Cotonou",
+  "dateFormat": "DD/MM/YYYY",
+  "maxLoginAttempts": 5,
+  "sessionTimeout": 480,
+  "createdAt": "2024-01-01T00:00:00.000Z",
+  "updatedAt": "2024-01-01T00:00:00.000Z"
+ }
+]

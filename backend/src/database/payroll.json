@@ -1,0 +1,28 @@
+[
+  {
+    "id": "pay-001",
+    "employeeId": "emp-001",
+    "employeeName": "Alice Dupont",
+    "position": "Chargée Marketing",
+    "baseSalary": 350000,
+    "overtime": 50000,
+    "bonus": 0,
+    "deductions": 40000,
+    "netSalary": 360000,
+    "period": "2024-06",
+    "status": "payé"
+  },
+  {
+    "id": "pay-002",
+    "employeeId": "emp-001",
+    "employeeName": "Alice Dupont",
+    "position": "Chargée Marketing",
+    "baseSalary": 350000,
+    "overtime": 0,
+    "bonus": 50000,
+    "deductions": 40000,
+    "netSalary": 360000,
+    "period": "2024-07",
+    "status": "en attente"
+  }
+]

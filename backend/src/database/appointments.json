@@ -1,0 +1,28 @@
+[
+  {
+    "id": "apt-001",
+    "title": "Réunion direction",
+    "description": "Bilan trimestriel",
+    "date": "2024-07-15",
+    "time": "09:00",
+    "duration": 120,
+    "type": "meeting",
+    "participants": "admin, rh, comptable",
+    "location": "Salle de conférence",
+    "color": "#3b82f6",
+    "createdAt": "2024-07-10T00:00:00.000Z"
+  },
+  {
+    "id": "apt-002",
+    "title": "Entretien Alice Dupont",
+    "description": "Point mensuel",
+    "date": "2024-07-16",
+    "time": "14:00",
+    "duration": 60,
+    "type": "meeting",
+    "participants": "rh, Alice Dupont",
+    "location": "Bureau RH",
+    "color": "#10b981",
+    "createdAt": "2024-07-10T00:00:00.000Z"
+  }
+]

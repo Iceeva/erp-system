@@ -1,0 +1,480 @@
+// frontend/src/pages/Home/Home.jsx
+import React, { useEffect, useState, useRef } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { 
+  BiBuildingHouse, BiShield, BiTrendingUp, BiGroup, BiFile, BiChat,
+  BiCheckCircle, BiArrowRight, BiPlayCircle, BiStar, BiHeart,
+  BiRocket, BiLock, BiCloud, BiMobile, BiGlobe
+} from "react-icons/bi";
+
+// ============ CONSTANTES ============
+const SLIDES = [
+  {
+    icon: <BiBuildingHouse className="text-7xl" />,
+    title: "Gestion Administrative",
+    subtitle: "Complète et Centralisée",
+    description: "Centralisez toutes vos opérations en un seul endroit. Gérez votre entreprise avec une solution tout-en-un.",
+    color: "from-blue-500 to-cyan-500",
+    bgGlow: "bg-blue-500/20"
+  },
+  {
+    icon: <BiTrendingUp className="text-7xl" />,
+    title: "Analyses & Reporting",
+    subtitle: "Décisions Éclairées",
+    description: "Prenez des décisions stratégiques avec des rapports détaillés et des graphiques interactifs en temps réel.",
+    color: "from-green-500 to-emerald-500",
+    bgGlow: "bg-green-500/20"
+  },
+  {
+    icon: <BiGroup className="text-7xl" />,
+    title: "Ressources Humaines",
+    subtitle: "Gestion d'Équipe",
+    description: "Gérez vos équipes efficacement : contrats, paies, présences et évaluations en quelques clics.",
+    color: "from-purple-500 to-pink-500",
+    bgGlow: "bg-purple-500/20"
+  },
+  {
+    icon: <BiFile className="text-7xl" />,
+    title: "Documents & Factures",
+    subtitle: "Simplification Garantie",
+    description: "Simplifiez votre gestion documentaire et votre facturation avec des outils automatisés.",
+    color: "from-orange-500 to-red-500",
+    bgGlow: "bg-orange-500/20"
+  }
+];
+
+const STATS = [
+  { value: "250+", label: "Utilisateurs actifs", icon: <BiGroup className="text-3xl" /> },
+  { value: "10k+", label: "Documents traités", icon: <BiFile className="text-3xl" /> },
+  { value: "5k+", label: "Factures générées", icon: <BiFile className="text-3xl" /> },
+  { value: "99.9%", label: "Disponibilité", icon: <BiCheckCircle className="text-3xl" /> }
+];
+
+const MODULES = [
+  { title: "RH & Employés", icon: "bi-people-fill", gradient: "from-purple-500 to-pink-500", description: "Contrats, paies, congés" },
+  { title: "Facturation", icon: "bi-cash-stack", gradient: "from-green-500 to-emerald-500", description: "Devis, factures, paiements" },
+  { title: "Documents", icon: "bi-folder-fill", gradient: "from-orange-500 to-red-500", description: "Stockage, partage, recherche" },
+  { title: "Stock & Inventaire", icon: "bi-box-seam-fill", gradient: "from-blue-500 to-cyan-500", description: "Suivi en temps réel" },
+  { title: "Messagerie", icon: "bi-chat-dots-fill", gradient: "from-indigo-500 to-purple-500", description: "Communication interne" },
+  { title: "Analytics", icon: "bi-graph-up", gradient: "from-yellow-500 to-orange-500", description: "Rapports détaillés" }
+];
+
+const FEATURES = [
+  { icon: <BiRocket className="text-2xl" />, title: "Performance", description: "Optimisé pour la vitesse" },
+  { icon: <BiLock className="text-2xl" />, title: "Sécurité", description: "Données protégées" },
+  { icon: <BiCloud className="text-2xl" />, title: "Cloud", description: "Accessible partout" },
+  { icon: <BiMobile className="text-2xl" />, title: "Mobile", description: "100% responsive" },
+  { icon: <BiGlobe className="text-2xl" />, title: "Multi-langue", description: "Français & English" },
+  { icon: <BiHeart className="text-2xl" />, title: "Support", description: "Assistance 24/7" }
+];
+
+// ============ COMPOSANT PRINCIPAL ============
+
+export default function Home() {
+  const navigate = useNavigate();
+  const [showContent, setShowContent] = useState(false);
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [scrolled, setScrolled] = useState(false);
+  const audioRef = useRef(null);
+
+  useEffect(() => {
+    setShowContent(true);
+    
+    const slideInterval = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % SLIDES.length);
+    }, 5000);
+
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 50);
+    };
+    window.addEventListener("scroll", handleScroll);
+
+    if (audioRef.current) {
+      audioRef.current.volume = 0.3;
+      audioRef.current.play().catch(() => {});
+    }
+
+    return () => {
+      clearInterval(slideInterval);
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-[#0a0a1a] text-white overflow-hidden">
+      {/* Effet sonore */}
+      <audio ref={audioRef} src="/sounds/startup.mp3" preload="auto" />
+
+      {/* ============ BACKGROUND ANIMÉ ============ */}
+      <div className="fixed inset-0 pointer-events-none">
+        {/* Grille */}
+        <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:60px_60px]"></div>
+        
+        {/* Orbes lumineux */}
+        <div className="absolute top-1/4 -left-20 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-1/4 -right-20 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl"></div>
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-cyan-500/5 rounded-full blur-3xl"></div>
+
+        {/* Particules */}
+        {[...Array(30)].map((_, i) => (
+          <div
+            key={i}
+            className="absolute rounded-full bg-white"
+            style={{
+              width: Math.random() * 3 + 1 + "px",
+              height: Math.random() * 3 + 1 + "px",
+              left: Math.random() * 100 + "%",
+              top: Math.random() * 100 + "%",
+              opacity: Math.random() * 0.5 + 0.1,
+              animation: `float ${Math.random() * 10 + 10}s linear infinite`,
+              animationDelay: Math.random() * 5 + "s"
+            }}
+          />
+        ))}
+      </div>
+
+      {/* ============ HEADER / NAVIGATION ============ */}
+      <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
+        scrolled ? "bg-[#0a0a1a]/90 backdrop-blur-xl shadow-lg shadow-black/20 py-3" : "bg-transparent py-5"
+      }`}>
+        <div className="container mx-auto px-6 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="relative">
+              <div className="w-11 h-11 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center transform rotate-6 shadow-lg shadow-blue-500/30">
+                <BiShield className="text-2xl text-white -rotate-6" />
+              </div>
+              <div className="absolute inset-0 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl blur-lg opacity-50"></div>
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold">
+                <span className="bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">ERP</span>
+                <span className="text-white">Pro</span>
+              </h1>
+              <p className="text-[10px] text-gray-400 leading-none">Enterprise Solution</p>
+            </div>
+          </div>
+
+          <nav className="hidden md:flex items-center gap-8">
+            {["Fonctionnalités", "Modules", "À propos"].map(item => (
+              <a key={item} href={`#${item.toLowerCase()}`} className="text-sm text-gray-400 hover:text-white transition-colors">
+                {item}
+              </a>
+            ))}
+          </nav>
+
+          <button
+            onClick={() => navigate("/login")}
+            className="group relative px-6 py-2.5 bg-gradient-to-r from-blue-600 to-cyan-600 rounded-xl font-semibold text-sm hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-blue-500/50 overflow-hidden"
+          >
+            <span className="relative z-10 flex items-center gap-2">
+              <i className="bi bi-box-arrow-in-right"></i>
+              Connexion
+            </span>
+            <div className="absolute inset-0 bg-gradient-to-r from-blue-700 to-cyan-700 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+          </button>
+        </div>
+      </header>
+
+      {/* ============ HERO SECTION ============ */}
+      <section className="relative pt-32 pb-20 px-6">
+        <div className="container mx-auto text-center">
+          {/* Badge */}
+          <div className={`inline-flex items-center gap-2 bg-white/5 backdrop-blur-xl rounded-full px-5 py-2 mb-8 border border-white/10 transition-all duration-1000 ${
+            showContent ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+          }`}>
+            <span className="relative flex h-2.5 w-2.5">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
+            </span>
+            <span className="text-sm text-gray-300">🚀 Version 2.0 disponible</span>
+          </div>
+
+          {/* Titre principal */}
+          <h2 className={`text-5xl md:text-7xl lg:text-8xl font-bold mb-8 leading-tight transition-all duration-1000 delay-200 ${
+            showContent ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+          }`}>
+            <span className="bg-gradient-to-r from-blue-400 via-cyan-400 to-blue-400 bg-clip-text text-transparent animate-gradient">
+              Enterprise
+            </span>
+            <br />
+            <span className="text-white">à portée de main</span>
+          </h2>
+
+          {/* Description */}
+          <p className={`text-lg md:text-xl text-gray-400 mb-12 max-w-3xl mx-auto leading-relaxed transition-all duration-1000 delay-400 ${
+            showContent ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+          }`}>
+            Une solution ERP complète pour gérer votre entreprise : RH, comptabilité, 
+            documents, stock, messagerie et bien plus encore. 
+            <span className="text-white font-medium"> Simple, puissant, efficace.</span>
+          </p>
+
+          {/* Boutons CTA */}
+          <div className={`flex flex-col sm:flex-row gap-4 justify-center transition-all duration-1000 delay-600 ${
+            showContent ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+          }`}>
+            <button
+              onClick={() => navigate("/login")}
+              className="group relative px-10 py-4 bg-gradient-to-r from-blue-600 to-cyan-600 rounded-2xl font-semibold text-lg hover:scale-105 transition-all duration-300 shadow-2xl shadow-blue-500/30 overflow-hidden"
+            >
+              <span className="relative z-10 flex items-center gap-2">
+                Commencer maintenant
+                <BiArrowRight className="text-xl group-hover:translate-x-1 transition-transform" />
+              </span>
+              <div className="absolute inset-0 bg-gradient-to-r from-blue-700 to-cyan-700 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+            </button>
+            
+            <button className="group px-10 py-4 bg-white/5 backdrop-blur-xl rounded-2xl font-semibold text-lg hover:bg-white/10 transition-all duration-300 border border-white/10 flex items-center justify-center gap-2">
+              <BiPlayCircle className="text-2xl group-hover:scale-110 transition-transform" />
+              Voir la démo
+            </button>
+          </div>
+
+          {/* Features mini */}
+          <div className={`grid grid-cols-2 md:grid-cols-6 gap-4 max-w-4xl mx-auto mt-20 transition-all duration-1000 delay-800 ${
+            showContent ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+          }`}>
+            {FEATURES.map((feature, i) => (
+              <div key={i} className="text-center group">
+                <div className="w-12 h-12 bg-white/5 rounded-xl flex items-center justify-center mx-auto mb-2 group-hover:bg-white/10 transition-colors group-hover:scale-110 transform">
+                  <span className="text-blue-400 group-hover:text-cyan-400 transition-colors">{feature.icon}</span>
+                </div>
+                <p className="text-xs font-medium text-gray-400">{feature.title}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ============ STATISTIQUES ============ */}
+      <section className="relative py-16 px-6">
+        <div className="container mx-auto max-w-5xl">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+            {STATS.map((stat, i) => (
+              <div
+                key={i}
+                className="group relative bg-white/[0.03] backdrop-blur-sm rounded-2xl p-6 border border-white/[0.06] hover:bg-white/[0.06] transition-all duration-300 hover:scale-105 text-center"
+              >
+                <div className="text-blue-400 mb-3 flex justify-center group-hover:scale-110 transition-transform">
+                  {stat.icon}
+                </div>
+                <div className="text-3xl font-bold mb-1 bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">
+                  {stat.value}
+                </div>
+                <div className="text-sm text-gray-400">{stat.label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ============ CARROUSEL FONCTIONNALITÉS ============ */}
+      <section id="fonctionnalités" className="relative py-20 px-6">
+        <div className="container mx-auto max-w-5xl">
+          <div className="text-center mb-16">
+            <h3 className="text-3xl md:text-4xl font-bold mb-4">
+              Découvrez nos{" "}
+              <span className="bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">
+                fonctionnalités
+              </span>
+            </h3>
+            <p className="text-gray-400 max-w-2xl mx-auto">
+              Une suite complète d'outils pour gérer tous les aspects de votre entreprise
+            </p>
+          </div>
+
+          <div className="relative bg-white/[0.02] backdrop-blur-xl rounded-3xl p-8 md:p-12 border border-white/[0.06] shadow-2xl overflow-hidden">
+            {/* Fond glow */}
+            <div className={`absolute top-0 right-0 w-96 h-96 ${SLIDES[currentSlide].bgGlow} rounded-full blur-3xl transition-colors duration-700`}></div>
+
+            <div className="relative overflow-hidden" style={{ minHeight: "350px" }}>
+              {SLIDES.map((slide, index) => {
+                // ✅ Correction : extraire l'icône pour éviter le cloneElement si problématique
+                const IconComponent = slide.icon.type;
+                const iconProps = slide.icon.props;
+                
+                return (
+                  <div
+                    key={index}
+                    className={`absolute inset-0 flex flex-col md:flex-row items-center gap-8 md:gap-16 transition-all duration-700 ${
+                      index === currentSlide
+                        ? "opacity-100 translate-x-0"
+                        : index < currentSlide
+                        ? "opacity-0 -translate-x-full"
+                        : "opacity-0 translate-x-full"
+                    }`}
+                  >
+                    <div className="flex-shrink-0">
+                      <div className={`w-32 h-32 md:w-40 md:h-40 bg-gradient-to-br ${slide.color} rounded-3xl flex items-center justify-center shadow-2xl transform rotate-6 hover:rotate-0 transition-transform`}>
+                        {React.cloneElement(slide.icon, { 
+                          className: "text-5xl md:text-6xl text-white -rotate-6 hover:rotate-0 transition-transform" 
+                        })}
+                      </div>
+                    </div>
+                    <div className="text-center md:text-left flex-1">
+                      <h3 className="text-2xl md:text-3xl font-bold mb-2">{slide.title}</h3>
+                      <p className="text-lg md:text-xl text-blue-400 font-semibold mb-4">{slide.subtitle}</p>
+                      <p className="text-gray-400 text-lg leading-relaxed">{slide.description}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Indicateurs */}
+            <div className="flex justify-center gap-3 mt-8">
+              {SLIDES.map((_, index) => (
+                <button
+                  key={index}
+                  onClick={() => setCurrentSlide(index)}
+                  className={`h-2 rounded-full transition-all duration-300 ${
+                    index === currentSlide
+                      ? "bg-blue-500 w-8"
+                      : "bg-gray-600 hover:bg-gray-500 w-2"
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ============ MODULES ============ */}
+      <section id="modules" className="relative py-20 px-6">
+        <div className="container mx-auto max-w-6xl">
+          <div className="text-center mb-16">
+            <h3 className="text-3xl md:text-4xl font-bold mb-4">
+              Modules{" "}
+              <span className="bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">
+                disponibles
+              </span>
+            </h3>
+            <p className="text-gray-400 max-w-2xl mx-auto">
+              Chaque module est conçu pour répondre à un besoin spécifique de votre entreprise
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {MODULES.map((module, i) => (
+              <div
+                key={i}
+                className="group relative bg-white/[0.02] backdrop-blur-sm rounded-2xl p-8 border border-white/[0.06] hover:border-blue-500/30 transition-all duration-500 hover:scale-105 hover:shadow-2xl hover:shadow-blue-500/10 cursor-pointer overflow-hidden"
+              >
+                <div className="absolute inset-0 bg-gradient-to-br from-blue-500/0 to-cyan-500/0 group-hover:from-blue-500/5 group-hover:to-cyan-500/5 transition-all duration-500"></div>
+                
+                <div className={`w-14 h-14 bg-gradient-to-br ${module.gradient} rounded-xl flex items-center justify-center mb-5 shadow-lg group-hover:scale-110 transition-transform`}>
+                  <i className={`bi ${module.icon} text-xl text-white`}></i>
+                </div>
+                <h4 className="text-lg font-semibold mb-2">{module.title}</h4>
+                <p className="text-gray-400 text-sm">{module.description}</p>
+                
+                <div className="mt-4 flex items-center gap-2 text-blue-400 text-sm opacity-0 group-hover:opacity-100 transition-opacity">
+                  <span>En savoir plus</span>
+                  <BiArrowRight />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ============ CTA FINAL ============ */}
+      <section className="relative py-24 px-6">
+        <div className="container mx-auto max-w-4xl text-center">
+          <div className="relative bg-gradient-to-r from-blue-600/20 to-cyan-600/20 backdrop-blur-xl rounded-3xl p-12 md:p-16 border border-blue-500/20 shadow-2xl overflow-hidden">
+            <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/20 rounded-full blur-3xl"></div>
+            <div className="absolute bottom-0 left-0 w-64 h-64 bg-cyan-500/20 rounded-full blur-3xl"></div>
+            
+            <div className="relative z-10">
+              <h3 className="text-3xl md:text-4xl font-bold mb-6">
+                Prêt à transformer votre{" "}
+                <span className="bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">
+                  gestion d'entreprise
+                </span>
+                ?
+              </h3>
+              <p className="text-gray-400 text-lg mb-8 max-w-2xl mx-auto">
+                Rejoignez les entreprises qui ont déjà adopté ERP Pro pour simplifier leur quotidien.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <button
+                  onClick={() => navigate("/login")}
+                  className="px-10 py-4 bg-gradient-to-r from-blue-600 to-cyan-600 rounded-2xl font-semibold text-lg hover:scale-105 transition-all duration-300 shadow-2xl shadow-blue-500/30"
+                >
+                  <i className="bi bi-rocket-takeoff mr-2"></i>
+                  Démarrer gratuitement
+                </button>
+                <button className="px-10 py-4 bg-white/5 backdrop-blur-sm rounded-2xl font-semibold text-lg hover:bg-white/10 transition-all duration-300 border border-white/10">
+                  <i className="bi bi-headset mr-2"></i>
+                  Contacter le support
+                </button>
+              </div>
+
+              <div className="flex items-center justify-center gap-2 mt-6 text-sm text-gray-400">
+                <BiCheckCircle className="text-green-500" />
+                <span>Sans engagement • Annulation à tout moment</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ============ FOOTER ============ */}
+      <footer className="relative border-t border-white/5 py-12 px-6">
+        <div className="container mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+            <div>
+              <div className="flex items-center gap-2 mb-4">
+                <BiShield className="text-2xl text-blue-500" />
+                <span className="font-bold text-lg">ERP<span className="text-blue-400">Pro</span></span>
+              </div>
+              <p className="text-sm text-gray-500">
+                Solution ERP complète pour la gestion de votre entreprise.
+              </p>
+            </div>
+            {[
+              { title: "Produit", links: ["Fonctionnalités", "Modules", "Tarifs", "Mises à jour"] },
+              { title: "Ressources", links: ["Documentation", "API", "Tutoriels", "Blog"] },
+              { title: "Légal", links: ["Confidentialité", "Conditions", "Cookies", "Contact"] }
+            ].map((col, i) => (
+              <div key={i}>
+                <h4 className="font-semibold mb-4">{col.title}</h4>
+                <ul className="space-y-2">
+                  {col.links.map(link => (
+                    <li key={link}>
+                      <a href="#" className="text-sm text-gray-500 hover:text-blue-400 transition-colors">{link}</a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <div className="border-t border-white/5 pt-8 text-center">
+            <p className="text-sm text-gray-500">
+              &copy; {new Date().getFullYear()} ERP Pro. Tous droits réservés. Fabriqué avec ❤️
+            </p>
+          </div>
+        </div>
+      </footer>
+
+      {/* ============ STYLES ANIMATIONS ============ */}
+      <style>{`
+        @keyframes float {
+          0%, 100% { transform: translateY(0) translateX(0); }
+          25% { transform: translateY(-20px) translateX(10px); }
+          50% { transform: translateY(-10px) translateX(-10px); }
+          75% { transform: translateY(-30px) translateX(5px); }
+        }
+        @keyframes gradient {
+          0% { background-position: 0% 50%; }
+          50% { background-position: 100% 50%; }
+          100% { background-position: 0% 50%; }
+        }
+        .animate-gradient {
+          background-size: 200% 200%;
+          animation: gradient 4s ease infinite;
+        }
+      `}</style>
+    </div>
+  );
+}

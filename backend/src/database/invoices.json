@@ -1,0 +1,36 @@
+[
+  {
+    "id": "inv-001",
+    "number": "INV-2024-0001",
+    "client": {
+      "name": "Client ABC",
+      "email": "client@abc.com"
+    },
+    "items": [
+      { "name": "Consulting", "quantity": 10, "price": 50000 }
+    ],
+    "subtotal": 500000,
+    "tax": 90000,
+    "total": 590000,
+    "status": "paid",
+    "createdBy": "admin-001",
+    "createdAt": "2024-06-15T10:00:00.000Z"
+  },
+  {
+    "id": "inv-002",
+    "number": "INV-2024-0002",
+    "client": {
+      "name": "Société XYZ",
+      "email": "contact@xyz.com"
+    },
+    "items": [
+      { "name": "Maintenance", "quantity": 1, "price": 200000 }
+    ],
+    "subtotal": 200000,
+    "tax": 36000,
+    "total": 236000,
+    "status": "pending",
+    "createdBy": "compta-001",
+    "createdAt": "2024-07-01T14:30:00.000Z"
+  }
+]

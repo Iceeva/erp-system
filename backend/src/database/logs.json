@@ -1,0 +1,24 @@
+[
+  {
+    "id": "log-001",
+    "action": "user.created",
+    "userId": "admin-001",
+    "details": {
+      "targetUserId": "rh-001",
+      "role": "rh",
+      "ip": "127.0.0.1"
+    },
+    "createdAt": "2024-01-15T00:00:00.000Z"
+  },
+  {
+    "id": "log-002",
+    "action": "invoice.created",
+    "userId": "compta-001",
+    "details": {
+      "invoiceId": "inv-002",
+      "client": "Client ABC",
+      "ip": "127.0.0.1"
+    },
+    "createdAt": "2024-07-01T14:30:00.000Z"
+  }
+]

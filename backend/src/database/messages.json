@@ -1,0 +1,128 @@
+[
+  {
+    "id": "msg-001",
+    "sender": "admin-001",
+    "senderName": "Admin Principal",
+    "receiver": "rh-001",
+    "content": "Bonjour Marie, pouvez-vous vérifier le dossier d'Alice ?",
+    "timestamp": "2024-07-01T08:00:00.000Z"
+  },
+  {
+    "id": "msg-002",
+    "sender": "rh-001",
+    "senderName": "Marie Kouassi",
+    "receiver": "admin-001",
+    "content": "Bonjour, oui je m'en occupe.",
+    "timestamp": "2024-07-01T08:05:00.000Z"
+  },
+  {
+    "id": "msg-003",
+    "sender": "admin-001",
+    "senderName": "Admin Principal",
+    "receiver": "all",
+    "content": "Rappel : réunion d'équipe demain à 9h.",
+    "timestamp": "2024-07-01T18:00:00.000Z"
+  },
+  {
+    "id": "c5bbfc0c-82ca-4d05-8c56-505dfc86bf5d",
+    "sender": "rh-001",
+    "senderName": "Marie Kouassi",
+    "receiver": "all",
+    "content": "cc",
+    "type": "text",
+    "fileUrl": null,
+    "fileName": null,
+    "fileSize": null,
+    "edited": false,
+    "deleted": false,
+    "timestamp": "2026-04-28T17:32:00.073Z",
+    "readBy": [
+      "rh-001"
+    ]
+  },
+  {
+    "id": "30da0d45-b403-4f4b-b868-d18fc4f13007",
+    "sender": "rh-001",
+    "senderName": "Marie Kouassi",
+    "receiver": "all",
+    "content": "bien",
+    "type": "text",
+    "fileUrl": null,
+    "fileName": null,
+    "fileSize": null,
+    "edited": false,
+    "deleted": false,
+    "timestamp": "2026-04-28T17:32:23.580Z",
+    "readBy": [
+      "rh-001"
+    ]
+  },
+  {
+    "id": "7302baa7-a86f-40da-b50e-bf57968449d9",
+    "sender": "admin-001",
+    "senderName": "Admin Principal",
+    "receiver": "rh-001",
+    "content": "cc",
+    "type": "text",
+    "fileUrl": null,
+    "fileName": null,
+    "fileSize": null,
+    "edited": false,
+    "deleted": false,
+    "timestamp": "2026-04-28T17:33:09.567Z",
+    "readBy": [
+      "admin-001"
+    ]
+  },
+  {
+    "id": "8b9b4bf1-abd8-4f46-a7e7-4c8b73561d86",
+    "sender": "compta-001",
+    "senderName": "Jean Tremblay",
+    "receiver": "all",
+    "content": "chaud",
+    "type": "text",
+    "fileUrl": null,
+    "fileName": null,
+    "fileSize": null,
+    "edited": false,
+    "deleted": false,
+    "timestamp": "2026-04-28T17:34:03.631Z",
+    "readBy": [
+      "compta-001"
+    ]
+  },
+  {
+    "id": "567da57c-e39d-4acb-83de-b8a18d4dc5a7",
+    "sender": "admin-001",
+    "senderName": "Admin Principal",
+    "receiver": "compta-001",
+    "content": "cc",
+    "type": "text",
+    "fileUrl": null,
+    "fileName": null,
+    "fileSize": null,
+    "edited": false,
+    "deleted": false,
+    "timestamp": "2026-04-28T17:35:10.759Z",
+    "readBy": [
+      "admin-001"
+    ]
+  },
+  {
+    "id": "6493922f-95cc-41e6-a702-03be4a25a974",
+    "sender": "admin-001",
+    "senderName": "Admin Principal",
+    "receiver": "emp-001",
+    "content": "cc",
+    "type": "text",
+    "fileUrl": null,
+    "fileName": null,
+    "fileSize": null,
+    "edited": false,
+    "deleted": false,
+    "timestamp": "2026-04-28T17:35:16.863Z",
+    "readBy": [
+      "admin-001"
+    ]
+  }
+]

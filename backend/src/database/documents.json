@@ -1,0 +1,26 @@
+[
+  {
+    "id": "doc-001",
+    "name": "Rapport annuel 2024",
+    "filename": "rapport_2024.pdf",
+    "type": "application/pdf",
+    "size": 2048000,
+    "tags": ["rapport", "important"],
+    "folder": "root",
+    "uploadedBy": "admin-001",
+    "createdAt": "2024-03-10T00:00:00.000Z",
+    "history": []
+  },
+  {
+    "id": "doc-002",
+    "name": "Contrat Alice Dupont",
+    "filename": "contrat_alice.docx",
+    "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "size": 512000,
+    "tags": ["contrat", "rh"],
+    "folder": "contrats",
+    "uploadedBy": "rh-001",
+    "createdAt": "2024-02-15T00:00:00.000Z",
+    "history": []
+  }
+]

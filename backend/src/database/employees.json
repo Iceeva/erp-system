@@ -1,0 +1,15 @@
+[
+  {
+    "id": "emp-001",
+    "name": "Alice Dupont",
+    "email": "employe@erp.com",
+    "position": "Chargée Marketing",
+    "salary": 350000,
+    "department": "Marketing",
+    "phone": "+229 01 00 00 00 03",
+    "address": "Douala, Cameroun",
+    "startDate": "2024-02-01",
+    "contractType": "CDI",
+    "status": "active"
+  }
+]

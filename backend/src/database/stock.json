@@ -1,0 +1,41 @@
+[
+  {
+    "id": "stock-001",
+    "name": "Ordinateur portable",
+    "category": "Informatique",
+    "quantity": 15,
+    "minStock": 5,
+    "price": 450000,
+    "unit": "pièce",
+    "movements": [],
+    "createdAt": "2024-01-10T00:00:00.000Z"
+  },
+  {
+    "id": "stock-002",
+    "name": "Rame de papier A4",
+    "category": "Fournitures",
+    "quantity": 50,
+    "minStock": 20,
+    "price": 3500,
+    "unit": "rame",
+    "movements": [],
+    "createdAt": "2024-01-10T00:00:00.000Z"
+  },
+  {
+    "id": "stock-003",
+    "name": "Clé USB 32Go",
+    "category": "Informatique",
+    "quantity": 11,
+    "minStock": 10,
+    "price": 8000,
+    "unit": "pièce",
+    "movements": [
+      {
+        "type": "IN",
+        "quantity": 3,
+        "date": "2026-04-27T11:25:24.643Z"
+      }
+    ],
+    "createdAt": "2024-01-10T00:00:00.000Z"
+  }
+]

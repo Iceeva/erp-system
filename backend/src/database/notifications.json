@@ -1,0 +1,20 @@
+[
+  {
+    "id": "notif-001",
+    "userId": "admin-001",
+    "title": "Nouvelle facture",
+    "message": "Facture INV-2024-0002 créée par Jean Tremblay",
+    "type": "info",
+    "read": false,
+    "createdAt": "2024-07-01T14:30:00.000Z"
+  },
+  {
+    "id": "notif-002",
+    "userId": "rh-001",
+    "title": "Contrat en attente",
+    "message": "Le contrat d'Alice Dupont n'est pas encore signé",
+    "type": "warning",
+    "read": true,
+    "createdAt": "2024-06-20T09:00:00.000Z"
+  }
+]
