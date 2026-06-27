@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import { BiSomething } from "react-icons/bi";
 import { BiBuildingHouse, BiShield, BiTrendingUp, BiGroup, BiFile, BiChat } from "react-icons/bi";
 
 export default function Home() {
