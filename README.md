@@ -155,6 +155,8 @@
 
 ## 🏗 Architecture
 
+```
+
 erp/
 ├── backend/ # Serveur Node.js + Express
 │ ├── src/
@@ -205,3 +207,5 @@ erp/
 │
 ├── docs/ # Documentation
 └── README.md
+
+```
