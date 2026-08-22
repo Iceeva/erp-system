@@ -18,12 +18,14 @@ Plateforme de gestion d'entreprise (RH, facturation, stock, documents, messageri
 
 ```
 erp/
-├── backend/            API Express + Prisma
-│   ├── api/index.js    Point d'entrée serverless (Vercel)
+├── backend/            API Express + Prisma — projet Vercel #1 (son propre domaine)
+│   ├── api/index.js    Point d'entrée serverless
+│   ├── vercel.json     Config de déploiement du backend seul
 │   ├── prisma/         schema.prisma + seed.js
 │   └── src/
-├── frontend/           App React/Vite
-└── vercel.json         Config de déploiement (monorepo)
+├── frontend/           App React/Vite — projet Vercel #2 (son propre domaine)
+│   └── vercel.json     Config de déploiement du frontend seul (SPA)
+└── package.json        Scripts pratiques pour le dev local uniquement
 ```
 
 ## 🚀 Démarrage local
@@ -67,27 +69,45 @@ Comptes de démo (mot de passe `Passer@123`) :
 npm run dev   # backend (port 5000) + frontend (port 5173) en parallèle
 ```
 
-## ☁️ Déploiement sur Vercel
+## ☁️ Déploiement (frontend et backend sur des domaines différents)
 
-1. **Créer une base PostgreSQL** (ex. [neon.tech](https://neon.tech), gratuit) et copier l'URL de connexion.
-2. **(Recommandé) Créer un store Vercel Blob** : dans le dashboard Vercel → Storage → Create Database → Blob, puis copier le token `BLOB_READ_WRITE_TOKEN`. Sans cela, les fichiers uploadés (documents, avatars, pièces jointes du chat) ne seront pas persistés en production.
-3. **Importer le projet** sur [vercel.com/new](https://vercel.com/new).
-4. **Variables d'environnement** à renseigner dans les réglages du projet Vercel :
-   - `DATABASE_URL`
-   - `DIRECT_URL` (si applicable)
-   - `JWT_SECRET` (chaîne aléatoire longue)
-   - `BLOB_READ_WRITE_TOKEN`
-   - `CORS_ORIGIN` → l'URL de votre déploiement (ex. `https://votre-projet.vercel.app`)
-5. **Avant le premier déploiement**, appliquer le schéma à la base de production depuis votre machine :
+Le frontend et le backend sont **deux projets Vercel indépendants**, chacun avec son propre `vercel.json` (`frontend/vercel.json` et `backend/vercel.json`) et son propre domaine.
+
+### 1. Déployer le backend
+
+1. [vercel.com/new](https://vercel.com/new) → importer le repo → **Root Directory : `backend`**.
+2. Variables d'environnement (Settings → Environment Variables) :
+   - `DATABASE_URL`, `DIRECT_URL` → votre base PostgreSQL (ex. [neon.tech](https://neon.tech))
+   - `JWT_SECRET` → chaîne aléatoire longue
+   - `BLOB_READ_WRITE_TOKEN` → token du store Vercel Blob (Storage → Create Database → Blob)
+   - `CORS_ORIGIN` → l'URL du frontend (à compléter après l'étape 2, voir ci-dessous)
+3. Déployer. Notez le domaine obtenu, ex. `https://erp-backend.vercel.app`.
+4. Appliquer le schéma Prisma à la base de production (depuis votre machine) :
    ```bash
-   DATABASE_URL="<url-de-production>" DIRECT_URL="<url-de-production>" npm run prisma:push
-   DATABASE_URL="<url-de-production>" npm run db:seed
+   DATABASE_URL="<url-de-prod>" DIRECT_URL="<url-de-prod>" npm run prisma:push --prefix backend
+   DATABASE_URL="<url-de-prod>" npm run db:seed --prefix backend
    ```
-6. **Déployer** — Vercel construit le frontend (`frontend/dist`) et déploie `backend/api/index.js` comme fonction serverless ; `vercel.json` route `/api/*` vers cette fonction et sert le reste comme SPA.
+
+### 2. Déployer le frontend
+
+1. [vercel.com/new](https://vercel.com/new) → importer le **même repo** une seconde fois → **Root Directory : `frontend`**.
+2. Variable d'environnement :
+   - `VITE_API_URL` → `https://erp-backend.vercel.app/api` (l'URL notée à l'étape précédente, **avec** `/api` à la fin)
+3. Déployer. Notez le domaine obtenu, ex. `https://erp-frontend.vercel.app`.
+
+### 3. Boucler la boucle CORS
+
+Revenir dans le projet **backend** → Environment Variables → mettre à jour `CORS_ORIGIN` avec le domaine exact du frontend :
+```
+CORS_ORIGIN="https://erp-frontend.vercel.app"
+```
+Puis **redéployer le backend** (les variables d'env ne sont prises en compte qu'au prochain déploiement).
+
+> ℹ️ Si vous préférez héberger le backend ailleurs (Railway, Render, VPS...), le principe est identique : `backend/` est une app Express standard (`npm start` la lance), il suffit de définir les mêmes variables d'environnement sur cette plateforme. `backend/vercel.json` n'est utilisé que si vous déployez sur Vercel.
 
 ### ⚠️ Limitation connue : messagerie temps réel
 
-Socket.IO nécessite une connexion persistante que les fonctions serverless de Vercel ne permettent pas. En production sur Vercel, le chat et les notifications basculent automatiquement sur un rafraîchissement REST toutes les 8 à 15 secondes — fonctionnel, mais pas instantané comme en développement local. Pour du temps réel strict en production, il faudrait un service dédié (ex. Pusher, Ably, ou un serveur Node persistant hors Vercel).
+Sur Vercel, aucune connexion persistante n'est possible (fonctions serverless), donc Socket.IO ne fonctionne pas — le chat et les notifications basculent automatiquement sur un rafraîchissement REST toutes les 8 à 15 secondes. Si vous déployez le backend sur une plateforme à serveur persistant (Railway, Render, VPS), Socket.IO refonctionne nativement en temps réel sans rien changer au code.
 
 ## 🧩 Modules
 

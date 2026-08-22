@@ -6,7 +6,6 @@
   "scripts": {
     "start": "react-scripts start",
     "dev": "vite",
-    "vercel-build": "vite build",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview"
