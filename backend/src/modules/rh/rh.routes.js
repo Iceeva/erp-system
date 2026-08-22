@@ -7,25 +7,27 @@ import { protect } from "../../middleware/authMiddleware.js";
 import { authorize } from "../../middleware/roleMiddleware.js";
 
 const router = express.Router();
+router.use(protect);
 
 // Employés
-router.post("/employees", protect, authorize("admin", "rh"), emp.create);
-router.get("/employees", protect, emp.getAll);
-router.patch("/employees/:id", protect, authorize("admin", "rh"), emp.update);
-router.delete("/employees/:id", protect, authorize("admin", "rh"), emp.remove);
+router.post("/employees", authorize("admin", "rh"), emp.create);
+router.get("/employees", emp.getAll);
+router.patch("/employees/:id", authorize("admin", "rh"), emp.update);
+router.delete("/employees/:id", authorize("admin", "rh"), emp.remove);
 
 // Contrats
-router.post("/contracts", protect, authorize("admin", "rh"), con.create);
-router.get("/contracts", protect, con.getAll);
-router.patch("/contracts/:id/sign", protect, authorize("admin", "rh"), con.sign);
+router.post("/contracts", authorize("admin", "rh"), con.create);
+router.get("/contracts", con.getAll);
+router.patch("/contracts/:id/sign", authorize("admin", "rh"), con.sign);
 
 // Paie
-router.get("/payroll", protect, authorize("admin", "rh", "comptable"), payroll.getAll);
-router.post("/payroll/generate", protect, authorize("admin", "rh"), payroll.generate);
+router.get("/payroll", authorize("admin", "rh", "comptable"), payroll.getAll);
+router.post("/payroll/generate", authorize("admin", "rh"), payroll.generate);
+router.patch("/payroll/:id/status", authorize("admin", "rh", "comptable"), payroll.updateStatus);
 
 // Présences
-router.get("/attendance", protect, attendance.getAttendance);
-router.post("/attendance/checkin", protect, attendance.checkIn);
-router.post("/attendance/checkout", protect, attendance.checkOut);
+router.get("/attendance", attendance.getAttendance);
+router.post("/attendance/checkin", attendance.checkIn);
+router.post("/attendance/checkout", attendance.checkOut);
 
 export default router;

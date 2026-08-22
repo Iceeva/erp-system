@@ -1,5 +1,6 @@
 import API from "./api";
 import { io } from "socket.io-client";
+import { API_ORIGIN } from "./api";
 
 /**
  * Service de notifications
@@ -19,14 +20,30 @@ class NotificationService {
   connect(userId) {
     if (!userId) return;
 
-    const wsUrl = import.meta.env.VITE_WS_URL || "http://localhost:5000";
+    const wsUrl = import.meta.env.VITE_WS_URL || API_ORIGIN || undefined;
     
     this.socket = io(wsUrl, {
       transports: ["websocket", "polling"],
       reconnection: true,
       reconnectionDelay: 1000,
-      reconnectionAttempts: 10
+      reconnectionAttempts: 5
     });
+
+    // Filet de sécurité compatible Vercel : si le WebSocket est indisponible
+    // (fonctions serverless), on repasse en rafraîchissement REST périodique.
+    this._pollTimer = setInterval(async () => {
+      if (this.socket?.connected) return;
+      try {
+        const notifications = await this.getNotifications();
+        const unread = notifications.filter((n) => !n.read);
+        if (unread.length > this.unreadCount) {
+          this.unreadCount = unread.length;
+          unread.slice(0, 1).forEach((n) => this.notifyListeners(n));
+        }
+      } catch (e) {
+        // silencieux
+      }
+    }, 15000);
 
     this.socket.on("connect", () => {
       console.log("🔔 Connecté aux notifications");
@@ -55,6 +72,10 @@ class NotificationService {
     if (this.socket) {
       this.socket.disconnect();
       this.socket = null;
+    }
+    if (this._pollTimer) {
+      clearInterval(this._pollTimer);
+      this._pollTimer = null;
     }
   }
 

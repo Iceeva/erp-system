@@ -130,8 +130,11 @@ class DocumentService {
    * @param {String} filename - Nom du fichier
    * @returns {String} - URL de prévisualisation
    */
-  getPreviewUrl(filename) {
-    return `${API.defaults.baseURL}/../uploads/documents/${filename}`;
+  getPreviewUrl(doc) {
+    // doc.url est déjà une URL absolue (Vercel Blob) ou un chemin relatif
+    // (/uploads/... en dev local sans Blob configuré).
+    if (/^https?:\/\//i.test(doc?.url || "")) return doc.url;
+    return `${API.defaults.baseURL.replace(/\/api$/, "")}${doc?.url || ""}`;
   }
 
   /**

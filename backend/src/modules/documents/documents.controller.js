@@ -1,24 +1,21 @@
 import * as service from "./documents.service.js";
+import { asyncHandler } from "../../utils/asyncHandler.js";
 
-export const uploadDoc = (req, res) => {
-  try {
-    const doc = service.createDocument(req.body, req.file, req.user);
-    res.json(doc);
-  } catch (e) {
-    res.status(400).json({ error: e.message });
-  }
-};
+export const uploadDoc = asyncHandler(async (req, res) => {
+  const doc = await service.createDocument(req.body, req.file, req.user);
+  res.status(201).json(doc);
+});
 
-export const getDocs = (req, res) => {
-  const docs = service.getDocuments(req.query);
-  res.json(docs);
-};
+export const uploadDocs = asyncHandler(async (req, res) => {
+  const docs = await service.createDocuments(req.body, req.files, req.user);
+  res.status(201).json(docs);
+});
 
-export const deleteDoc = (req, res) => {
-  try {
-    const doc = service.deleteDocument(req.params.id, req.user);
-    res.json(doc);
-  } catch (e) {
-    res.status(400).json({ error: e.message });
-  }
-};
+export const getDocs = asyncHandler(async (req, res) => {
+  res.json(await service.getDocuments(req.query));
+});
+
+export const deleteDoc = asyncHandler(async (req, res) => {
+  const doc = await service.deleteDocument(req.params.id, req.user);
+  res.json(doc);
+});

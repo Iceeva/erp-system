@@ -1,47 +1,39 @@
-import { readJSON, writeJSON } from "../../utils/fileHandler.js";
-import { v4 as uuidv4 } from "uuid";
-
-const path = "src/database/appointments.json";
+import prisma from "../../config/db.js";
 
 export const getAllAppointments = (query = {}) => {
-  let data = readJSON(path);
+  const where = {};
   if (query.month && query.year) {
     const month = parseInt(query.month);
     const year = parseInt(query.year);
-    data = data.filter(a => {
-      const d = new Date(a.date);
-      return d.getMonth() + 1 === month && d.getFullYear() === year;
-    });
+    where.date = {
+      gte: new Date(year, month - 1, 1),
+      lt: new Date(year, month, 1),
+    };
   }
   if (query.date) {
-    data = data.filter(a => a.date === query.date);
+    const d = new Date(query.date);
+    where.date = { gte: new Date(d.setHours(0, 0, 0, 0)), lt: new Date(d.setHours(23, 59, 59, 999)) };
   }
-  return data;
+  return prisma.appointment.findMany({ where, orderBy: { date: "asc" } });
 };
 
-export const createAppointment = (body) => {
-  const appointments = readJSON(path);
-  const newAppt = {
-    id: uuidv4(),
-    title: body.title,
-    description: body.description || "",
-    date: body.date,
-    time: body.time || "09:00",
-    duration: body.duration || 60,
-    type: body.type || "meeting",
-    participants: body.participants || "",
-    location: body.location || "",
-    color: body.color || "#3b82f6",
-    createdAt: new Date().toISOString()
-  };
-  appointments.push(newAppt);
-  writeJSON(path, appointments);
-  return newAppt;
-};
+export const createAppointment = (body, user) =>
+  prisma.appointment.create({
+    data: {
+      title: body.title,
+      description: body.description || "",
+      date: new Date(body.date),
+      time: body.time || "09:00",
+      duration: parseInt(body.duration) || 60,
+      type: body.type || "meeting",
+      participants: body.participants || "",
+      location: body.location || "",
+      color: body.color || "#3b82f6",
+      createdById: user?.id,
+    },
+  });
 
-export const deleteAppointment = (id) => {
-  let appointments = readJSON(path);
-  const filtered = appointments.filter(a => a.id !== id);
-  writeJSON(path, filtered);
+export const deleteAppointment = async (id) => {
+  await prisma.appointment.delete({ where: { id } });
   return { deleted: id };
 };

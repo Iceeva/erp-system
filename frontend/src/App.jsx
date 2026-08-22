@@ -20,6 +20,8 @@ import Users from "./pages/admin/Users";
 import Settings from "./pages/admin/Settings";
 import Logs from "./pages/admin/Logs";
 import Profile from "./pages/profile/Profile";
+import Leaves from "./pages/leaves/Leaves";
+import Clients from "./pages/clients/Clients";
 import DashboardLayout from "./components/layout/DashboardLayout";
 import Loader from "./components/ui/Loader";
 
@@ -277,6 +279,39 @@ export default function App() {
             <RequireAuth>
               <DashboardLayout>
                 <Profile />
+              </DashboardLayout>
+            </RequireAuth>
+          }
+        />
+
+        <Route
+          path="/clients"
+          element={
+            <RequireAuth roles={["admin", "comptable"]}>
+              <DashboardLayout>
+                <Clients />
+              </DashboardLayout>
+            </RequireAuth>
+          }
+        />
+
+        <Route
+          path="/leaves"
+          element={
+            <RequireAuth>
+              <DashboardLayout>
+                <Leaves />
+              </DashboardLayout>
+            </RequireAuth>
+          }
+        />
+
+        <Route
+          path="/rh/leaves"
+          element={
+            <RequireAuth roles={["admin", "rh"]}>
+              <DashboardLayout>
+                <Leaves />
               </DashboardLayout>
             </RequireAuth>
           }

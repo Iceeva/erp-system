@@ -1,29 +1,21 @@
-import { readJSON, writeJSON } from "../../utils/fileHandler.js";
+import prisma from "../../config/db.js";
 
-const path = "src/database/attendance.json";
+export const checkIn = (employeeId) =>
+  prisma.attendance.create({ data: { employeeId, checkIn: new Date() } });
 
-export const checkIn = (employeeId) => {
-  const data = readJSON(path);
-
-  data.push({
-    employeeId,
-    checkIn: new Date(),
-    checkOut: null
+export const checkOut = async (employeeId) => {
+  const record = await prisma.attendance.findFirst({
+    where: { employeeId, checkOut: null },
+    orderBy: { checkIn: "desc" },
   });
-
-  writeJSON(path, data);
+  if (!record) throw new Error("Aucun pointage d'entrée ouvert pour cet employé");
+  return prisma.attendance.update({ where: { id: record.id }, data: { checkOut: new Date() } });
 };
 
-export const checkOut = (employeeId) => {
-  const data = readJSON(path);
-
-  const record = data.find(
-    r => r.employeeId === employeeId && !r.checkOut
-  );
-
-  if (record) record.checkOut = new Date();
-
-  writeJSON(path, data);
-};
-
-export const getAttendance = () => readJSON(path);
+export const getAttendance = () =>
+  prisma.attendance
+    .findMany({
+      include: { employee: { select: { name: true } } },
+      orderBy: { checkIn: "desc" },
+    })
+    .then((rows) => rows.map((r) => ({ ...r, employeeName: r.employee?.name })));

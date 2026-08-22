@@ -1,12 +1,19 @@
-import pkg from "pg";
-const { Pool } = pkg;
+// backend/src/config/db.js
+// Client Prisma en singleton — évite l'épuisement des connexions en
+// environnement serverless (Vercel) où le module peut être ré-exécuté
+// à chaque invocation à froid.
+import { PrismaClient } from "@prisma/client";
 
-const pool = new Pool({
-  user: "postgres",
-  host: "localhost",
-  database: "erp",
-  password: "password",
-  port: 5432
-});
+const globalForPrisma = globalThis;
 
-export default pool;
+export const prisma =
+  globalForPrisma.__erpPrisma ||
+  new PrismaClient({
+    log: process.env.NODE_ENV === "development" ? ["warn", "error"] : ["error"],
+  });
+
+if (process.env.NODE_ENV !== "production") {
+  globalForPrisma.__erpPrisma = prisma;
+}
+
+export default prisma;

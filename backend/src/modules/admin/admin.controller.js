@@ -1,61 +1,27 @@
 import * as service from "./admin.service.js";
+import { asyncHandler } from "../../utils/asyncHandler.js";
 
-// Dashboard Admin
-export const getAdminDashboard = (req, res) => {
-  try {
-    const stats = service.getAdminStats();
-    res.json(stats);
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
-};
+export const getAdminDashboard = asyncHandler(async (req, res) => {
+  res.json(await service.getAdminStats());
+});
 
-// Logs d'activité
-export const getLogs = (req, res) => {
-  try {
-    const { type, userId, startDate, endDate, page, limit } = req.query;
-    const logs = service.getLogs({ type, userId, startDate, endDate, page, limit });
-    res.json(logs);
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
-};
+export const getLogs = asyncHandler(async (req, res) => {
+  const { type, userId, startDate, endDate, page, limit } = req.query;
+  res.json(await service.getLogs({ type, userId, startDate, endDate, page, limit }));
+});
 
-// Configuration système
-export const getSettings = (req, res) => {
-  try {
-    const settings = service.getSettings();
-    res.json(settings);
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
-};
+export const getSettings = asyncHandler(async (req, res) => {
+  res.json(await service.getSettings());
+});
 
-export const updateSettings = (req, res) => {
-  try {
-    const settings = service.updateSettings(req.body);
-    res.json(settings);
-  } catch (e) {
-    res.status(400).json({ error: e.message });
-  }
-};
+export const updateSettings = asyncHandler(async (req, res) => {
+  res.json(await service.updateSettings(req.body));
+});
 
-// Backup
-export const createBackup = (req, res) => {
-  try {
-    const backup = service.createBackup();
-    res.json(backup);
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
-};
+export const createBackup = asyncHandler(async (req, res) => {
+  res.json(await service.createBackup());
+});
 
-// Statistiques globales
-export const getGlobalStats = (req, res) => {
-  try {
-    const stats = service.getGlobalStats();
-    res.json(stats);
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
-};
+export const getGlobalStats = asyncHandler(async (req, res) => {
+  res.json(await service.getGlobalStats());
+});

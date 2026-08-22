@@ -1,25 +1,19 @@
 import * as service from "./payroll.service.js";
+import prisma from "../../config/db.js";
+import { asyncHandler } from "../../utils/asyncHandler.js";
 
-export const getAll = (req, res) => {
-  try {
-    const data = service.getPayroll();
-    // Ici on pourrait filtrer par période si besoin
-    res.json(data);
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
-};
+export const getAll = asyncHandler(async (req, res) => {
+  res.json(await service.getPayroll());
+});
 
-export const generate = (req, res) => {
-  // Logique simplifiée : on génère pour tous les employés actifs
-  // Normalement on utiliserait employees.service pour ça, mais on peut simuler.
-  try {
-    const employees = require("../../database/employees.json"); // ou readJSON
-    const results = employees
-      .filter(e => e.status === "active")
-      .map(emp => service.generatePayroll(emp));
-    res.json(results);
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
-};
+export const generate = asyncHandler(async (req, res) => {
+  const employees = await prisma.employee.findMany({ where: { status: "active" } });
+  const results = await Promise.all(
+    employees.map((emp) => service.generatePayroll(emp, req.body?.period))
+  );
+  res.json(results);
+});
+
+export const updateStatus = asyncHandler(async (req, res) => {
+  res.json(await service.updatePayrollStatus(req.params.id, req.body.status));
+});

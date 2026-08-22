@@ -1,123 +1,167 @@
-import { readJSON, writeJSON } from "../../utils/fileHandler.js";
-import { v4 as uuidv4 } from "uuid";
-import fs from "fs";
-import path from "path";
+import prisma from "../../config/db.js";
 
-const logsPath = "src/database/logs.json";
-const settingsPath = "src/database/settings.json";
+export const getAdminStats = async () => {
+  const [totalUsers, activeUsers, paidAgg, recentLogs, byRole] = await Promise.all([
+    prisma.user.count(),
+    prisma.user.count({ where: { active: true } }),
+    prisma.invoice.aggregate({ where: { status: "paid" }, _sum: { total: true } }),
+    prisma.activityLog.findMany({ orderBy: { createdAt: "desc" }, take: 10 }),
+    prisma.user.groupBy({ by: ["role"], _count: { role: true } }),
+  ]);
 
-// Statistiques admin
-export const getAdminStats = () => {
-  const users = readJSON("src/database/users.json");
-  const invoices = readJSON("src/database/invoices.json");
-  const logs = readJSON(logsPath);
-  
-  const totalUsers = users.length;
-  const activeUsers = users.filter(u => u.active).length;
-  const totalRevenue = invoices
-    .filter(i => i.status === "paid")
-    .reduce((sum, i) => sum + i.total, 0);
-  
-  const recentLogs = logs
-    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-    .slice(0, 10);
-  
+  const usersByRole = { admin: 0, rh: 0, comptable: 0, employe: 0 };
+  byRole.forEach((r) => (usersByRole[r.role] = r._count.role));
+
   return {
     totalUsers,
     activeUsers,
-    totalRevenue,
+    totalRevenue: paidAgg._sum.total || 0,
     recentLogs,
-    usersByRole: {
-      admin: users.filter(u => u.role === "admin").length,
-      rh: users.filter(u => u.role === "rh").length,
-      comptable: users.filter(u => u.role === "comptable").length,
-      employe: users.filter(u => u.role === "employe").length,
-    }
+    usersByRole,
   };
 };
 
-// Gestion des logs
-export const logActivity = (action, userId, details = {}) => {
-  const logs = readJSON(logsPath);
-  
-  logs.push({
-    id: uuidv4(),
-    action,
-    userId,
-    details,
-    ip: details.ip || "localhost",
-    createdAt: new Date().toISOString()
-  });
-  
-  writeJSON(logsPath, logs);
+export const getGlobalStats = async () => {
+  const [
+    totalEmployees,
+    totalInvoices,
+    totalDocuments,
+    totalStockItems,
+    pendingLeaves,
+    lowStockCount,
+  ] = await Promise.all([
+    prisma.employee.count(),
+    prisma.invoice.count(),
+    prisma.document.count(),
+    prisma.stockItem.count(),
+    prisma.leaveRequest.count({ where: { status: "pending" } }),
+    prisma.stockItem.count(),
+  ]);
+
+  const lowStockItems = await prisma.stockItem.findMany();
+  const lowStock = lowStockItems.filter((s) => s.quantity <= s.minStock).length;
+
+  return {
+    totalEmployees,
+    totalInvoices,
+    totalDocuments,
+    totalStockItems,
+    pendingLeaves,
+    lowStock,
+  };
 };
 
-export const getLogs = (filters = {}) => {
-  let logs = readJSON(logsPath);
-  
-  if (filters.type) {
-    logs = logs.filter(l => l.action === filters.type);
+// Journal d'activité
+export const logActivity = async (action, userId, details = {}) => {
+  try {
+    await prisma.activityLog.create({
+      data: {
+        action,
+        userId: userId || null,
+        details,
+        ip: details.ip || "unknown",
+      },
+    });
+  } catch (e) {
+    console.error("⚠️ Impossible d'enregistrer le log:", e.message);
   }
-  
-  if (filters.userId) {
-    logs = logs.filter(l => l.userId === filters.userId);
+};
+
+export const getLogs = async (filters = {}) => {
+  const where = {};
+  if (filters.type) where.action = filters.type;
+  if (filters.userId) where.userId = filters.userId;
+  if (filters.startDate || filters.endDate) {
+    where.createdAt = {};
+    if (filters.startDate) where.createdAt.gte = new Date(filters.startDate);
+    if (filters.endDate) where.createdAt.lte = new Date(filters.endDate);
   }
-  
-  if (filters.startDate) {
-    logs = logs.filter(l => new Date(l.createdAt) >= new Date(filters.startDate));
-  }
-  
-  if (filters.endDate) {
-    logs = logs.filter(l => new Date(l.createdAt) <= new Date(filters.endDate));
-  }
-  
-  // Pagination
+
   const page = parseInt(filters.page) || 1;
   const limit = parseInt(filters.limit) || 50;
-  const start = (page - 1) * limit;
-  const end = start + limit;
-  
+
+  const [logs, total] = await Promise.all([
+    prisma.activityLog.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      skip: (page - 1) * limit,
+      take: limit,
+      include: { user: { select: { firstName: true, lastName: true, email: true } } },
+    }),
+    prisma.activityLog.count({ where }),
+  ]);
+
+  return { logs, total, page, totalPages: Math.ceil(total / limit) };
+};
+
+// Paramètres système (ligne unique id=1)
+export const getSettings = async () => {
+  let settings = await prisma.settings.findUnique({ where: { id: 1 } });
+  if (!settings) {
+    settings = await prisma.settings.create({ data: { id: 1 } });
+  }
+  return settings;
+};
+
+export const updateSettings = async (updates) => {
+  delete updates.id;
+  await getSettings(); // s'assure que la ligne existe
+  return prisma.settings.update({ where: { id: 1 }, data: updates });
+};
+
+// "Backup" applicatif : export JSON complet de toutes les tables
+export const createBackup = async () => {
+  const [
+    users,
+    employees,
+    contracts,
+    payrolls,
+    attendances,
+    leaveRequests,
+    clients,
+    invoices,
+    documents,
+    messages,
+    notifications,
+    appointments,
+    stockItems,
+    settings,
+  ] = await Promise.all([
+    prisma.user.findMany(),
+    prisma.employee.findMany(),
+    prisma.contract.findMany(),
+    prisma.payroll.findMany(),
+    prisma.attendance.findMany(),
+    prisma.leaveRequest.findMany(),
+    prisma.client.findMany(),
+    prisma.invoice.findMany(),
+    prisma.document.findMany(),
+    prisma.message.findMany(),
+    prisma.notification.findMany(),
+    prisma.appointment.findMany(),
+    prisma.stockItem.findMany({ include: { movements: true } }),
+    prisma.settings.findMany(),
+  ]);
+
+  const usersSafe = users.map(({ password, ...u }) => u);
+
   return {
-    logs: logs.slice(start, end),
-    total: logs.length,
-    page,
-    totalPages: Math.ceil(logs.length / limit)
-  };
-};
-
-// Paramètres système
-export const getSettings = () => {
-  return readJSON(settingsPath);
-};
-
-export const updateSettings = (updates) => {
-  const settings = readJSON(settingsPath);
-  const updated = { ...settings, ...updates, updatedAt: new Date().toISOString() };
-  writeJSON(settingsPath, updated);
-  return updated;
-};
-
-// Backup system
-export const createBackup = () => {
-  const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
-  const backupDir = path.join("backups", `backup-${timestamp}`);
-  
-  fs.mkdirSync(backupDir, { recursive: true });
-  
-  const dbPath = path.join("src", "database");
-  const files = fs.readdirSync(dbPath);
-  
-  files.forEach(file => {
-    fs.copyFileSync(
-      path.join(dbPath, file),
-      path.join(backupDir, file)
-    );
-  });
-  
-  return {
-    id: `backup-${timestamp}`,
-    path: backupDir,
-    files: files.length,
-    createdAt: new Date().toISOString()
+    generatedAt: new Date().toISOString(),
+    data: {
+      users: usersSafe,
+      employees,
+      contracts,
+      payrolls,
+      attendances,
+      leaveRequests,
+      clients,
+      invoices,
+      documents,
+      messages,
+      notifications,
+      appointments,
+      stockItems,
+      settings,
+    },
   };
 };

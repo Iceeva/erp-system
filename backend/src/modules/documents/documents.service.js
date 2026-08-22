@@ -1,79 +1,47 @@
-import { readJSON, writeJSON } from "../../utils/fileHandler.js";
-import { v4 as uuidv4 } from "uuid";
-import fs from "fs";
-import path from "path";
+import prisma from "../../config/db.js";
+import { saveFile } from "../../utils/storage.js";
 
-const dbPath = "src/database/documents.json";
+export const createDocument = async (data, file, user) => {
+  if (!file) throw new Error("Aucun fichier fourni");
 
-// S'assurer que le fichier existe
-if (!fs.existsSync(dbPath)) {
-  fs.writeFileSync(dbPath, "[]", "utf8");
-}
+  const { url } = await saveFile(file.buffer, file.originalname, "documents");
 
-export const createDocument = (data, file, user) => {
-  const docs = readJSON(dbPath);
-
-  const newDoc = {
-    id: uuidv4(),
-    name: data.name || file.originalname,
-    filename: file.filename,
-    type: file.mimetype,
-    size: file.size,
-    tags: data.tags ? data.tags.split(",") : [],
-    folder: data.folder || "root",
-    uploadedBy: user.id,
-    createdAt: new Date(),
-    history: [
-      {
-        action: "created",
-        date: new Date(),
-        user: user.id
-      }
-    ]
-  };
-
-  docs.push(newDoc);
-  writeJSON(dbPath, docs);
-
-  return newDoc;
+  return prisma.document.create({
+    data: {
+      name: data.name || file.originalname,
+      filename: file.originalname,
+      url,
+      type: file.mimetype,
+      size: file.size,
+      tags: data.tags ? data.tags.split(",").map((t) => t.trim()).filter(Boolean) : [],
+      folder: data.folder || "root",
+      uploadedById: user.id,
+      history: { create: { action: "created", userId: user.id } },
+    },
+  });
 };
 
-export const getDocuments = (query) => {
-  console.log("📄 GET /documents - query:", query);
-  let docs = [];
-  try {
-    docs = readJSON(dbPath);
-  } catch (err) {
-    console.error("❌ Erreur lecture documents.json:", err);
-    return [];
-  }
-
-  console.log(`📦 ${docs.length} documents chargés`);
-
-  if (query.search) {
-    const search = query.search.toLowerCase();
-    docs = docs.filter(d => d.name.toLowerCase().includes(search));
-  }
-
-  if (query.tag) {
-    docs = docs.filter(d => d.tags.includes(query.tag));
-  }
-
-  if (query.folder && query.folder !== "root") {
-    docs = docs.filter(d => d.folder === query.folder);
-  }
-
-  return docs;
+export const createDocuments = async (data, files, user) => {
+  if (!files || files.length === 0) throw new Error("Aucun fichier fourni");
+  return Promise.all(files.map((file) => createDocument(data, file, user)));
 };
 
-export const deleteDocument = (id, user) => {
-  let docs = readJSON(path);
+export const getDocuments = async (query) => {
+  const where = {};
+  if (query.search) where.name = { contains: query.search, mode: "insensitive" };
+  if (query.tag) where.tags = { has: query.tag };
+  if (query.folder && query.folder !== "root") where.folder = query.folder;
 
-  const doc = docs.find(d => d.id === id);
+  return prisma.document.findMany({
+    where,
+    include: { uploadedBy: { select: { firstName: true, lastName: true } } },
+    orderBy: { createdAt: "desc" },
+  });
+};
+
+export const deleteDocument = async (id, user) => {
+  const doc = await prisma.document.findUnique({ where: { id } });
   if (!doc) throw new Error("Document introuvable");
-
-  docs = docs.filter(d => d.id !== id);
-  writeJSON(path, docs);
-
+  await prisma.document.delete({ where: { id } });
   return doc;
 };

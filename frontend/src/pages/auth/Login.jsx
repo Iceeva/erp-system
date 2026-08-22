@@ -4,6 +4,7 @@ import { useNavigate, useLocation, Link } from "react-router-dom";
 import { AuthContext } from "../../context/AuthContext";
 import { toast } from "react-toastify";
 import API from "../../services/api";
+import Logo from "../../components/ui/Logo";
 
 export default function Login() {
   const { user, login, loading: authLoading } = useContext(AuthContext);
@@ -103,7 +104,7 @@ export default function Login() {
   // Si l'auth est en cours de chargement
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-ink via-blue-900 to-ink flex items-center justify-center">
         <div className="text-center">
           <div className="loader mb-4"></div>
           <p className="text-white">Chargement...</p>
@@ -113,20 +114,22 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-ink via-blue-900 to-ink flex items-center justify-center p-4">
       {/* Fond décoratif */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-cyan-500/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: "1s" }}></div>
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-teal-500/20 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: "1s" }}></div>
       </div>
 
       <div className="relative w-full max-w-md animate-fade-in">
         {/* Logo */}
         <div className="text-center mb-8">
-          <Link to="/" className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-2xl mb-4 shadow-lg shadow-blue-500/30 hover:scale-105 transition-transform">
-            <i className="bi bi-shield-fill text-4xl text-white"></i>
+          <Link to="/" className="inline-flex hover:scale-105 transition-transform mb-5">
+            <Logo size={64} showText={false} />
           </Link>
-          <h1 className="text-3xl font-bold text-white mb-2">ERP Pro</h1>
+          <h1 className="text-3xl font-display font-bold text-white mb-2">
+            ERP<span className="text-amber-400">Pro</span>
+          </h1>
           <p className="text-gray-400">Connectez-vous à votre espace de travail</p>
         </div>
 
@@ -148,7 +151,7 @@ export default function Login() {
                   className={`w-full pl-10 pr-4 py-3 bg-white/5 border rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all ${
                     errors.email
                       ? "border-red-500 focus:ring-red-500"
-                      : "border-white/10 focus:ring-blue-500 focus:border-blue-500"
+                      : "border-white/10 focus:ring-amber-500 focus:border-amber-500"
                   }`}
                   placeholder="admin@erp.com"
                   value={form.email}
@@ -183,7 +186,7 @@ export default function Login() {
                   className={`w-full pl-10 pr-12 py-3 bg-white/5 border rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 transition-all ${
                     errors.password
                       ? "border-red-500 focus:ring-red-500"
-                      : "border-white/10 focus:ring-blue-500 focus:border-blue-500"
+                      : "border-white/10 focus:ring-amber-500 focus:border-amber-500"
                   }`}
                   placeholder="••••••••"
                   value={form.password}
@@ -213,7 +216,7 @@ export default function Login() {
             <button
               type="submit"
               disabled={formLoading}
-              className="w-full py-3 bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white font-semibold rounded-xl transition-all duration-300 shadow-lg hover:shadow-blue-500/30 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transform hover:scale-[1.02] active:scale-[0.98]"
+              className="w-full py-3 bg-gradient-to-r from-amber-500 to-teal-600 hover:from-amber-600 hover:to-teal-700 text-ink font-semibold rounded-xl transition-all duration-300 shadow-lg hover:shadow-amber-500/30 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transform hover:scale-[1.02] active:scale-[0.98]"
             >
               {formLoading ? (
                 <>
@@ -237,10 +240,10 @@ export default function Login() {
                 Comptes de test disponibles
               </p>
               <div className="space-y-1 text-xs">
-                <p><strong>Admin :</strong> admin@erp.com / 123456</p>
-                <p><strong>RH :</strong> rh@erp.com / 123456</p>
-                <p><strong>Comptable :</strong> comptable@erp.com / 123456</p>
-                <p><strong>Employé :</strong> employe@erp.com / 123456</p>
+                <p><strong>Admin :</strong> admin@erp.com / Passer@123</p>
+                <p><strong>RH :</strong> rh@erp.com / Passer@123</p>
+                <p><strong>Comptable :</strong> comptable@erp.com / Passer@123</p>
+                <p><strong>Employé :</strong> employe@erp.com / Passer@123</p>
               </div>
             </div>
           </div>

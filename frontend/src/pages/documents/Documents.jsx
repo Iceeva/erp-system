@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { toast } from "react-toastify";
 import API from "../../services/api";
+import { resolveAssetUrl } from "../../utils/resolveAssetUrl";
 import Modal from "../../components/ui/Modal";
 import * as XLSX from "xlsx";
 
@@ -289,7 +290,7 @@ export default function Documents() {
 
   const handleDownload = (doc) => {
     const link = document.createElement("a");
-    link.href = `http://localhost:5000/uploads/documents/${doc.filename}`;
+    link.href = resolveAssetUrl(doc.url);
     link.download = doc.originalName || doc.name || doc.filename;
     document.body.appendChild(link);
     link.click();
@@ -649,7 +650,7 @@ export default function Documents() {
 
             <div className="border rounded-xl overflow-hidden bg-gray-50 dark:bg-gray-900 min-h-[400px] flex items-center justify-center">
               {selectedDoc.type?.startsWith("image/") ? (
-                <img src={`http://localhost:5000/uploads/documents/${selectedDoc.filename}`} alt={selectedDoc.name} className="max-w-full max-h-[500px] object-contain" />
+                <img src={resolveAssetUrl(selectedDoc.url)} alt={selectedDoc.name} className="max-w-full max-h-[500px] object-contain" />
               ) : (
                 <div className="text-center p-8">
                   <FileIcon type={selectedDoc.type} size="lg" />

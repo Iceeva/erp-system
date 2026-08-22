@@ -1,38 +1,21 @@
-import { readJSON, writeJSON } from "../../utils/fileHandler.js";
-import { v4 as uuidv4 } from "uuid";
+import prisma from "../../config/db.js";
 
-const path = "src/database/notifications.json";
+export const createNotification = (data) =>
+  prisma.notification.create({
+    data: {
+      userId: data.userId,
+      title: data.title,
+      message: data.message,
+      type: data.type || "info",
+      link: data.link,
+    },
+  });
 
-export const createNotification = (data) => {
-  const notifications = readJSON(path);
+export const getUserNotifications = (userId) =>
+  prisma.notification.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, take: 50 });
 
-  const notif = {
-    id: uuidv4(),
-    userId: data.userId,
-    title: data.title,
-    message: data.message,
-    type: data.type || "info",
-    read: false,
-    createdAt: new Date()
-  };
+export const markAsRead = (id) =>
+  prisma.notification.update({ where: { id }, data: { read: true } });
 
-  notifications.push(notif);
-  writeJSON(path, notifications);
-
-  return notif;
-};
-
-export const getUserNotifications = (userId) => {
-  const notifications = readJSON(path);
-  return notifications.filter(n => n.userId === userId);
-};
-
-export const markAsRead = (id) => {
-  const notifications = readJSON(path);
-  const notif = notifications.find(n => n.id === id);
-
-  if (notif) notif.read = true;
-
-  writeJSON(path, notifications);
-  return notif;
-};
+export const markAllAsRead = (userId) =>
+  prisma.notification.updateMany({ where: { userId, read: false }, data: { read: true } });

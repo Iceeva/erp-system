@@ -1,5 +1,10 @@
 node_modules/
-.env
 dist/
 build/
-coverage/
+.env
+.env.local
+*.log
+.DS_Store
+backend/uploads/*
+!backend/uploads/.gitkeep
+.vercel

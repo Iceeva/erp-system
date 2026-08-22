@@ -1,43 +1,31 @@
-import { readJSON, writeJSON } from "../../utils/fileHandler.js";
-import { v4 as uuidv4 } from "uuid";
+import prisma from "../../config/db.js";
 
-const path = "src/database/employees.json";
+export const createEmployee = (data) =>
+  prisma.employee.create({
+    data: {
+      name: data.name,
+      email: data.email,
+      position: data.position,
+      salary: parseFloat(data.salary) || 0,
+      department: data.department,
+      phone: data.phone,
+      address: data.address,
+      startDate: data.startDate ? new Date(data.startDate) : null,
+      contractType: data.contractType || undefined,
+      status: data.status || "active",
+    },
+  });
 
-export const createEmployee = (data) => {
-  const employees = readJSON(path);
+export const getEmployees = () => prisma.employee.findMany({ orderBy: { createdAt: "desc" } });
 
-  const employee = {
-    id: uuidv4(),
-    name: data.name,
-    email: data.email,
-    position: data.position,
-    salary: data.salary,
-    status: "active",
-    createdAt: new Date()
-  };
+export const getEmployeeById = (id) => prisma.employee.findUnique({ where: { id } });
 
-  employees.push(employee);
-  writeJSON(path, employees);
-
-  return employee;
+export const updateEmployee = async (id, data) => {
+  const patch = { ...data };
+  delete patch.id;
+  if (patch.salary !== undefined) patch.salary = parseFloat(patch.salary) || 0;
+  if (patch.startDate) patch.startDate = new Date(patch.startDate);
+  return prisma.employee.update({ where: { id }, data: patch });
 };
 
-export const getEmployees = () => readJSON(path);
-
-export const updateEmployee = (id, data) => {
-  const employees = readJSON(path);
-  const emp = employees.find(e => e.id === id);
-
-  if (!emp) throw new Error("Employé introuvable");
-
-  Object.assign(emp, data);
-  writeJSON(path, employees);
-
-  return emp;
-};
-
-export const deleteEmployee = (id) => {
-  let employees = readJSON(path);
-  employees = employees.filter(e => e.id !== id);
-  writeJSON(path, employees);
-};
+export const deleteEmployee = (id) => prisma.employee.delete({ where: { id } });

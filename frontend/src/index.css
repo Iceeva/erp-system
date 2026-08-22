@@ -1,16 +1,19 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --primary: #3b82f6;
-  --primary-dark: #2563eb;
-  --secondary: #10b981;
-  --danger: #ef4444;
-  --warning: #f59e0b;
-  --info: #06b6d4;
-  --dark: #1e293b;
-  --light: #f8fafc;
+  --primary: #2b3a67;
+  --primary-dark: #1c2645;
+  --secondary: #147d74;
+  --accent: #e8a33d;
+  --danger: #d8564a;
+  --warning: #d68e26;
+  --info: #2fa79a;
+  --dark: #10151f;
+  --light: #f7f5ef;
 }
 
 * {
@@ -23,6 +26,35 @@ body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  background-color: #f7f5ef;
+  color: #10151f;
+}
+
+.dark body {
+  background-color: #0b0f17;
+  color: #f1f0ec;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: 'Sora', 'Inter', system-ui, sans-serif;
+}
+
+.font-mono, code, .invoice-number {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+/* Focus visible cohérent avec la nouvelle identité, accessible au clavier */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid #e8a33d;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* Animations */
@@ -114,7 +146,7 @@ body {
   width: 48px;
   height: 48px;
   border: 5px solid #e2e8f0;
-  border-bottom-color: #3b82f6;
+  border-bottom-color: #e8a33d;
   border-radius: 50%;
   display: inline-block;
   animation: rotation 1s linear infinite;

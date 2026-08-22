@@ -1,14 +1,23 @@
 {
   "name": "backend",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
-  "description": "",
-  "main": "index.js",
+  "description": "ERP Pro API — Express + Prisma + PostgreSQL, compatible Vercel Serverless",
+  "main": "src/config/server.js",
   "scripts": {
     "dev": "nodemon src/config/server.js",
-    "start": "node src/config/server.js"
+    "start": "node src/config/server.js",
+    "postinstall": "prisma generate",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:deploy": "prisma migrate deploy",
+    "prisma:push": "prisma db push",
+    "prisma:studio": "prisma studio",
+    "db:seed": "node prisma/seed.js"
   },
   "dependencies": {
+    "@prisma/client": "^6.3.1",
+    "@vercel/blob": "^0.27.1",
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
@@ -18,11 +27,14 @@
     "jsonwebtoken": "^9.0.3",
     "morgan": "^1.10.1",
     "multer": "^2.1.1",
-    "pg": "^8.20.0",
-    "socket.io": "^4.8.3",
+    "pdfkit": "^0.15.2",
     "uuid": "^14.0.0"
   },
   "devDependencies": {
-    "nodemon": "^3.1.14"
+    "nodemon": "^3.1.14",
+    "prisma": "^6.3.1"
+  },
+  "prisma": {
+    "seed": "node prisma/seed.js"
   }
 }

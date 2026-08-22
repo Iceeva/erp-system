@@ -1,172 +1,115 @@
-// backend/src/modules/users/users.service.js
-import { readJSON, writeJSON } from "../../utils/fileHandler.js";
-import { v4 as uuidv4 } from "uuid";
 import bcrypt from "bcryptjs";
+import prisma from "../../config/db.js";
 
-const path = "src/database/users.json";
+// Le frontend existant attend un champ `avatar` (nom historique) ; on le
+// mappe depuis `avatarUrl` en base pour rester compatible sans tout réécrire côté UI.
+const sanitize = (user) => {
+  if (!user) return user;
+  const { password, avatarUrl, ...rest } = user;
+  return { ...rest, avatar: avatarUrl || null };
+};
 
-// Récupérer tous les utilisateurs avec filtres
-export const getUsers = (filters = {}) => {
-  let users = readJSON(path);
-  
-  // Appliquer les filtres
-  if (filters.role) {
-    users = users.filter(u => u.role === filters.role);
-  }
-  
-  if (filters.active !== undefined) {
-    users = users.filter(u => u.active === (filters.active === 'true'));
-  }
-  
-  if (filters.department) {
-    users = users.filter(u => u.department === filters.department);
-  }
-  
+export const getUsers = async (filters = {}) => {
+  const where = {};
+  if (filters.role) where.role = filters.role;
+  if (filters.active !== undefined) where.active = filters.active === "true" || filters.active === true;
+  if (filters.department) where.department = filters.department;
   if (filters.search) {
-    const searchLower = filters.search.toLowerCase();
-    users = users.filter(u => 
-      (u.email || "").toLowerCase().includes(searchLower) ||
-      (u.firstName || "").toLowerCase().includes(searchLower) ||
-      (u.lastName || "").toLowerCase().includes(searchLower) ||
-      (u.phone || "").includes(filters.search)
-    );
+    const s = filters.search;
+    where.OR = [
+      { email: { contains: s, mode: "insensitive" } },
+      { firstName: { contains: s, mode: "insensitive" } },
+      { lastName: { contains: s, mode: "insensitive" } },
+      { phone: { contains: s } },
+    ];
   }
-  
-  // Toujours exclure les mots de passe des résultats
-  return users.map(({ password, ...user }) => user);
+  const users = await prisma.user.findMany({ where, orderBy: { createdAt: "desc" } });
+  return users.map(sanitize);
 };
 
-// Récupérer un utilisateur par ID
-export const getUserById = (id) => {
-  const users = readJSON(path);
-  const user = users.find(u => u.id === id);
-  if (!user) return null;
-  const { password, ...userWithoutPassword } = user;
-  return userWithoutPassword;
-};
+export const getUserById = async (id) => sanitize(await prisma.user.findUnique({ where: { id } }));
 
-// Récupérer par email (pour login)
-export const getUserByEmail = (email) => {
-  const users = readJSON(path);
-  return users.find(u => u.email === email);
-};
+export const getUserByEmail = (email) => prisma.user.findUnique({ where: { email } });
 
-// Créer un utilisateur
 export const createUser = async (data, createdBy) => {
-  const users = readJSON(path);
-  
-  if (users.find(u => u.email === data.email)) {
-    throw new Error("Un utilisateur avec cet email existe déjà");
-  }
-  
+  const existing = await prisma.user.findUnique({ where: { email: data.email } });
+  if (existing) throw new Error("Un utilisateur avec cet email existe déjà");
+
   const hashedPassword = await bcrypt.hash(data.password || "Passer@123", 10);
-  
-  const newUser = {
-    id: uuidv4(),
-    email: data.email,
-    password: hashedPassword,
-    firstName: data.firstName || "Nouveau",
-    lastName: data.lastName || "Utilisateur",
-    role: data.role || "employe",
-    phone: data.phone || "",
-    department: data.department || "",
-    position: data.position || "",
-    profileComplete: false,
-    avatar: null,
-    createdAt: new Date().toISOString(),
-    createdBy: createdBy,
-    updatedAt: new Date().toISOString(),
-    lastLogin: null,
-    active: true
-  };
-  
-  users.push(newUser);
-  writeJSON(path, users);
-  
-  const { password, ...userWithoutPassword } = newUser;
-  return userWithoutPassword;
+
+  const user = await prisma.user.create({
+    data: {
+      email: data.email,
+      password: hashedPassword,
+      firstName: data.firstName || "Nouveau",
+      lastName: data.lastName || "Utilisateur",
+      role: data.role || "employe",
+      phone: data.phone || "",
+      department: data.department || "",
+      position: data.position || "",
+      createdBy,
+    },
+  });
+  return sanitize(user);
 };
 
-// Mettre à jour un utilisateur
-export const updateUser = (id, data, currentUser) => {
-  const users = readJSON(path);
-  const index = users.findIndex(u => u.id === id);
-  
-  if (index === -1) throw new Error("Utilisateur non trouvé");
-  
-  // Seul l'admin ou le propriétaire peut modifier
-  if (currentUser.role !== 'admin' && currentUser.id !== id) {
+export const updateUser = async (id, data, currentUser) => {
+  const target = await prisma.user.findUnique({ where: { id } });
+  if (!target) throw new Error("Utilisateur non trouvé");
+
+  if (currentUser.role !== "admin" && currentUser.id !== id) {
     throw new Error("Vous n'avez pas les droits pour modifier cet utilisateur");
   }
-  
-  // Bloquer la modification du rôle sauf pour Admin
-  if (data.role && currentUser.role !== 'admin') {
+  if (data.role && currentUser.role !== "admin") {
     throw new Error("Seul un administrateur peut modifier le rôle");
   }
-  
-  users[index] = {
-    ...users[index],
-    ...data,
-    id: users[index].id,
-    password: users[index].password,
-    role: data.role || users[index].role,
-    updatedAt: new Date().toISOString()
-  };
-  
-  writeJSON(path, users);
-  
-  const { password, ...userWithoutPassword } = users[index];
-  return userWithoutPassword;
+
+  const patch = { ...data };
+  delete patch.id;
+  delete patch.password;
+  if (!patch.role) delete patch.role;
+
+  const user = await prisma.user.update({ where: { id }, data: patch });
+  return sanitize(user);
 };
 
-// Supprimer un utilisateur
-export const deleteUser = (id) => {
-  let users = readJSON(path);
-  users = users.filter(u => u.id !== id);
-  writeJSON(path, users);
-};
+export const deleteUser = (id) => prisma.user.delete({ where: { id } });
 
-// Changer le mot de passe
 export const changePassword = async (userId, oldPassword, newPassword) => {
-  const users = readJSON(path);
-  const user = users.find(u => u.id === userId);
-  
+  const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) throw new Error("Utilisateur non trouvé");
-  
-  const isValid = await bcrypt.compare(oldPassword, user.password);
-  if (!isValid) throw new Error("Ancien mot de passe incorrect");
-  
-  user.password = await bcrypt.hash(newPassword, 10);
-  user.updatedAt = new Date().toISOString();
-  
-  writeJSON(path, users);
+
+  const valid = await bcrypt.compare(oldPassword, user.password);
+  if (!valid) throw new Error("Ancien mot de passe incorrect");
+
+  await prisma.user.update({
+    where: { id: userId },
+    data: { password: await bcrypt.hash(newPassword, 10) },
+  });
 };
 
-// Admin reset password
 export const adminResetPassword = async (userId, newPassword) => {
-  const users = readJSON(path);
-  const user = users.find(u => u.id === userId);
-  
+  const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) throw new Error("Utilisateur non trouvé");
-  
-  user.password = await bcrypt.hash(newPassword, 10);
-  user.updatedAt = new Date().toISOString();
-  
-  writeJSON(path, users);
+
+  await prisma.user.update({
+    where: { id: userId },
+    data: { password: await bcrypt.hash(newPassword, 10) },
+  });
 };
 
-// Activer/Désactiver
-export const toggleActive = (userId) => {
-  const users = readJSON(path);
-  const user = users.find(u => u.id === userId);
-  
+export const toggleActive = async (userId) => {
+  const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) throw new Error("Utilisateur non trouvé");
-  
-  user.active = !user.active;
-  user.updatedAt = new Date().toISOString();
-  
-  writeJSON(path, users);
-  
-  const { password, ...userWithoutPassword } = user;
-  return userWithoutPassword;
+
+  const updated = await prisma.user.update({
+    where: { id: userId },
+    data: { active: !user.active },
+  });
+  return sanitize(updated);
+};
+
+export const setAvatar = async (userId, avatarUrl) => {
+  const user = await prisma.user.update({ where: { id: userId }, data: { avatarUrl } });
+  return sanitize(user);
 };

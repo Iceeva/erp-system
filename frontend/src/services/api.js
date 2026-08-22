@@ -1,8 +1,17 @@
 import axios from "axios";
 import { toast } from "react-toastify";
 
+// En production sur Vercel, le frontend et l'API sont servis sur le même
+// domaine (voir vercel.json -> rewrites), donc "/api" en relatif suffit.
+// En dev local, VITE_API_URL pointe vers http://localhost:5000/api.
+export const API_ORIGIN = import.meta.env.VITE_API_URL
+  ? import.meta.env.VITE_API_URL.replace(/\/api\/?$/, "")
+  : import.meta.env.DEV
+  ? "http://localhost:5000"
+  : "";
+
 const API = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api",
+  baseURL: import.meta.env.VITE_API_URL || `${API_ORIGIN}/api`,
   timeout: 30000,
 });
 
@@ -12,8 +21,6 @@ API.interceptors.request.use(
     const token = localStorage.getItem("token");
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
-    } else {
-      console.warn("⚠️ Aucun token trouvé dans localStorage !");
     }
     return config;
   },

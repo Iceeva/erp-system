@@ -190,6 +190,18 @@ export default function Chat() {
     }
   }, [selectedContact, loadMessages]);
 
+  // Filet de sécurité compatible Vercel : si le WebSocket est indisponible
+  // (fonctions serverless, pas de connexion persistante), on recharge les
+  // messages et conversations à intervalle régulier.
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (socket?.connected) return;
+      if (selectedContact) loadMessages();
+      loadConversations();
+    }, 8000);
+    return () => clearInterval(interval);
+  }, [selectedContact, loadMessages]);
+
   // Scroll automatique
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });

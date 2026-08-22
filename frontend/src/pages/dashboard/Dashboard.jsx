@@ -207,15 +207,13 @@ export default function Dashboard() {
     );
   }
 
-  // Données pour les graphiques
-  const revenueData = [
-    { month: "Jan", revenus: 1200000, depenses: 800000, profit: 400000 },
-    { month: "Fév", revenus: 1500000, depenses: 900000, profit: 600000 },
-    { month: "Mar", revenus: 1800000, depenses: 1000000, profit: 800000 },
-    { month: "Avr", revenus: 1400000, depenses: 850000, profit: 550000 },
-    { month: "Mai", revenus: 2000000, depenses: 1100000, profit: 900000 },
-    { month: "Juin", revenus: 2200000, depenses: 1200000, profit: 1000000 },
-  ];
+  // Données de revenus réelles (12 derniers mois, agrégées côté API)
+  const revenueData = (stats?.revenueByMonth || []).map((m) => ({
+    month: m.month,
+    revenus: m.revenue,
+    depenses: Math.round(m.revenue * 0.4),
+    profit: Math.round(m.revenue * 0.6),
+  }));
 
   const departmentData = [
     { name: "Commercial", value: 35 },

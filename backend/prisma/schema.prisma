@@ -1,0 +1,363 @@
+// ERP Pro — Schéma Prisma (PostgreSQL)
+// Compatible Vercel Serverless (Neon / Vercel Postgres / Supabase)
+
+generator client {
+  provider      = "prisma-client-js"
+  // "native" pour le développement local, "rhel-openssl-3.0.x" pour
+  // l'environnement d'exécution des fonctions serverless Vercel (Node 20).
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  admin
+  rh
+  comptable
+  employe
+}
+
+enum ContractType {
+  CDI
+  CDD
+  FREELANCE
+  STAGE
+}
+
+enum InvoiceStatus {
+  draft
+  pending
+  paid
+  cancelled
+}
+
+enum StockMovementType {
+  IN
+  OUT
+}
+
+enum LeaveType {
+  CONGE_PAYE
+  MALADIE
+  SANS_SOLDE
+  MATERNITE
+  PATERNITE
+  AUTRE
+}
+
+enum LeaveStatus {
+  pending
+  approved
+  rejected
+}
+
+model User {
+  id              String    @id @default(uuid())
+  email           String    @unique
+  password        String
+  firstName       String
+  lastName        String
+  role            Role      @default(employe)
+  phone           String?
+  department      String?
+  position        String?
+  profileComplete Boolean   @default(false)
+  avatarUrl       String?
+  active          Boolean   @default(true)
+  createdBy       String?
+  lastLogin       DateTime?
+  loginAttempts   Int       @default(0)
+  lockedUntil     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  employee          Employee?
+  invoicesCreated   Invoice[]         @relation("InvoiceCreatedBy")
+  documents         Document[]
+  sentMessages      Message[]         @relation("MessageSender")
+  notifications     Notification[]
+  logs              ActivityLog[]
+  leaveRequests     LeaveRequest[]    @relation("LeaveRequester")
+  leaveApprovals    LeaveRequest[]    @relation("LeaveApprover")
+  appointments      Appointment[]     @relation("AppointmentCreatedBy")
+
+  @@index([role])
+  @@map("users")
+}
+
+model Employee {
+  id           String        @id @default(uuid())
+  userId       String?       @unique
+  user         User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  name         String
+  email        String
+  phone        String?
+  address      String?
+  position     String
+  department   String?
+  salary       Float         @default(0)
+  contractType ContractType?
+  startDate    DateTime?
+  status       String        @default("active")
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  contracts     Contract[]
+  payrolls      Payroll[]
+  attendances   Attendance[]
+  leaveRequests LeaveRequest[]
+
+  @@map("employees")
+}
+
+model Contract {
+  id            String       @id @default(uuid())
+  employeeId    String
+  employee      Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  type          ContractType
+  position      String?
+  salary        Float
+  startDate     DateTime
+  endDate       DateTime?
+  workingHours  String?
+  benefits      String?
+  clauses       String?
+  content       String?
+  signed        Boolean      @default(false)
+  signedAt      DateTime?
+  createdAt     DateTime     @default(now())
+
+  @@map("contracts")
+}
+
+model Payroll {
+  id          String   @id @default(uuid())
+  employeeId  String
+  employee    Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  period      String
+  baseSalary  Float
+  overtime    Float    @default(0)
+  bonus       Float    @default(0)
+  deductions  Float    @default(0)
+  netSalary   Float
+  status      String   @default("en attente")
+  createdAt   DateTime @default(now())
+
+  @@unique([employeeId, period])
+  @@map("payrolls")
+}
+
+model Attendance {
+  id         String    @id @default(uuid())
+  employeeId String
+  employee   Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  checkIn    DateTime
+  checkOut   DateTime?
+
+  @@map("attendances")
+}
+
+model LeaveRequest {
+  id             String      @id @default(uuid())
+  employeeId     String
+  employee       Employee    @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  requestedById  String
+  requestedBy    User        @relation("LeaveRequester", fields: [requestedById], references: [id])
+  approvedById   String?
+  approvedBy     User?       @relation("LeaveApprover", fields: [approvedById], references: [id])
+  type           LeaveType   @default(CONGE_PAYE)
+  startDate      DateTime
+  endDate        DateTime
+  reason         String?
+  status         LeaveStatus @default(pending)
+  decisionNote   String?
+  approvedAt     DateTime?
+  createdAt      DateTime    @default(now())
+
+  @@map("leave_requests")
+}
+
+model Client {
+  id        String    @id @default(uuid())
+  name      String
+  email     String?
+  phone     String?
+  address   String?
+  createdAt DateTime  @default(now())
+  invoices  Invoice[]
+
+  @@map("clients")
+}
+
+model Invoice {
+  id            String        @id @default(uuid())
+  number        String        @unique
+  clientId      String?
+  client        Client?       @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  clientName    String
+  clientEmail   String?
+  items         Json
+  subtotal      Float
+  tax           Float
+  total         Float
+  status        InvoiceStatus @default(pending)
+  createdById   String?
+  createdBy     User?         @relation("InvoiceCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  paidAt        DateTime?
+  dueDate       DateTime?
+  notes         String?
+  createdAt     DateTime      @default(now())
+
+  @@map("invoices")
+}
+
+model Document {
+  id          String             @id @default(uuid())
+  name        String
+  filename    String
+  url         String
+  type        String
+  size        Int
+  tags        String[]           @default([])
+  folder      String             @default("root")
+  uploadedById String?
+  uploadedBy  User?              @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt   DateTime           @default(now())
+  history     DocumentHistory[]
+
+  @@map("documents")
+}
+
+model DocumentHistory {
+  id         String   @id @default(uuid())
+  documentId String
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  action     String
+  userId     String?
+  createdAt  DateTime @default(now())
+
+  @@map("document_history")
+}
+
+model Message {
+  id           String    @id @default(uuid())
+  senderId     String
+  sender       User      @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  senderName   String
+  receiverId   String?
+  isBroadcast  Boolean   @default(false)
+  content      String
+  type         String    @default("text")
+  fileUrl      String?
+  fileName     String?
+  fileSize     Int?
+  edited       Boolean   @default(false)
+  editedAt     DateTime?
+  deleted      Boolean   @default(false)
+  deletedAt    DateTime?
+  readBy       String[]  @default([])
+  timestamp    DateTime  @default(now())
+
+  @@index([senderId, receiverId])
+  @@map("messages")
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  message   String
+  type      String   @default("info")
+  link      String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, read])
+  @@map("notifications")
+}
+
+model Appointment {
+  id           String   @id @default(uuid())
+  title        String
+  description  String?
+  date         DateTime
+  time         String   @default("09:00")
+  duration     Int      @default(60)
+  type         String   @default("meeting")
+  participants String?
+  location     String?
+  color        String   @default("#3b82f6")
+  createdById  String?
+  createdBy    User?    @relation("AppointmentCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt    DateTime @default(now())
+
+  @@map("appointments")
+}
+
+model StockItem {
+  id        String          @id @default(uuid())
+  name      String
+  category  String?
+  quantity  Int             @default(0)
+  minStock  Int             @default(5)
+  price     Float           @default(0)
+  unit      String          @default("pièce")
+  createdAt DateTime        @default(now())
+  movements StockMovement[]
+
+  @@map("stock_items")
+}
+
+model StockMovement {
+  id          String            @id @default(uuid())
+  stockItemId String
+  stockItem   StockItem         @relation(fields: [stockItemId], references: [id], onDelete: Cascade)
+  type        StockMovementType
+  quantity    Int
+  note        String?
+  date        DateTime          @default(now())
+
+  @@map("stock_movements")
+}
+
+model Settings {
+  id                Int      @id @default(1)
+  companyName       String   @default("ERP Pro Entreprise")
+  companyAddress    String   @default("")
+  companyPhone      String   @default("")
+  companyEmail      String   @default("")
+  companyLogoUrl    String?
+  currency          String   @default("FCFA")
+  currencySymbol    String   @default("FCFA")
+  taxRate           Float    @default(18)
+  taxName           String   @default("TVA")
+  invoicePrefix     String   @default("INV")
+  invoiceNextNumber Int      @default(1)
+  defaultLanguage   String   @default("fr")
+  timezone          String   @default("Africa/Cotonou")
+  dateFormat        String   @default("DD/MM/YYYY")
+  maxLoginAttempts  Int      @default(5)
+  sessionTimeout    Int      @default(480)
+  updatedAt         DateTime @updatedAt
+
+  @@map("settings")
+}
+
+model ActivityLog {
+  id        String   @id @default(uuid())
+  action    String
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  details   Json?
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([action])
+  @@index([userId])
+  @@map("activity_logs")
+}

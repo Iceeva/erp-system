@@ -1,54 +1,98 @@
-import { readJSON, writeJSON } from "../../utils/fileHandler.js";
-import { v4 as uuidv4 } from "uuid";
-import { generateInvoiceNumber } from "../../utils/invoiceNumber.js";
+import prisma from "../../config/db.js";
 
-const path = "src/database/invoices.json";
+const calculateTotals = (items, taxRate) => {
+  const subtotal = items.reduce((sum, i) => sum + (i.quantity || 0) * (i.price || 0), 0);
+  const tax = subtotal * (taxRate / 100);
+  return { subtotal, tax, total: subtotal + tax };
+};
 
-const calculateTotals = (items) => {
-  let subtotal = 0;
+// Génère un numéro de facture unique et séquentiel de façon atomique
+// (important en environnement serverless où plusieurs invocations peuvent
+// s'exécuter en parallèle — un simple compteur en mémoire ne suffit pas).
+const nextInvoiceNumber = async (tx) => {
+  const settings = await tx.settings.upsert({
+    where: { id: 1 },
+    update: {},
+    create: {},
+  });
+  const number = settings.invoiceNextNumber;
+  await tx.settings.update({ where: { id: 1 }, data: { invoiceNextNumber: number + 1 } });
+  const year = new Date().getFullYear();
+  return `${settings.invoicePrefix}-${year}-${String(number).padStart(4, "0")}`;
+};
 
-  items.forEach(item => {
-    subtotal += item.quantity * item.price;
+export const createInvoice = async (data, user) => {
+  const settings = await prisma.settings.upsert({ where: { id: 1 }, update: {}, create: {} });
+  const totals = calculateTotals(data.items || [], settings.taxRate);
+
+  let clientId = data.clientId || null;
+  let clientName = data.client?.name || data.clientName;
+  let clientEmail = data.client?.email || data.clientEmail;
+
+  // Si un nom de client est fourni sans clientId, on le crée/relie automatiquement (mini-CRM)
+  if (!clientId && clientName) {
+    const existing = clientEmail
+      ? await prisma.client.findFirst({ where: { email: clientEmail } })
+      : null;
+    const client =
+      existing ||
+      (await prisma.client.create({ data: { name: clientName, email: clientEmail } }));
+    clientId = client.id;
+  }
+
+  return prisma.$transaction(async (tx) => {
+    const number = await nextInvoiceNumber(tx);
+    return tx.invoice.create({
+      data: {
+        number,
+        clientId,
+        clientName,
+        clientEmail,
+        items: data.items,
+        ...totals,
+        status: "pending",
+        createdById: user.id,
+        dueDate: data.dueDate ? new Date(data.dueDate) : null,
+        notes: data.notes,
+      },
+    });
+  });
+};
+
+export const getInvoices = () =>
+  prisma.invoice.findMany({
+    include: { client: true, createdBy: { select: { firstName: true, lastName: true } } },
+    orderBy: { createdAt: "desc" },
   });
 
-  const tax = subtotal * 0.18;
-  const total = subtotal + tax;
+export const getInvoiceById = (id) =>
+  prisma.invoice.findUnique({ where: { id }, include: { client: true } });
 
-  return { subtotal, tax, total };
-};
+export const updateInvoice = async (id, data) => {
+  const existing = await prisma.invoice.findUnique({ where: { id } });
+  if (!existing) throw new Error("Facture introuvable");
 
-export const createInvoice = (data, user) => {
-  const invoices = readJSON(path);
+  const settings = await prisma.settings.upsert({ where: { id: 1 }, update: {}, create: {} });
+  const totals = data.items ? calculateTotals(data.items, settings.taxRate) : {};
 
-  const totals = calculateTotals(data.items);
-
-  const invoice = {
-    id: uuidv4(),
-    number: generateInvoiceNumber(),
-    client: data.client,
-    items: data.items,
-    ...totals,
-    status: "pending",
-    createdBy: user.id,
-    createdAt: new Date()
+  const patch = {
+    ...(data.items && { items: data.items, ...totals }),
+    ...(data.status && { status: data.status }),
+    ...(data.notes !== undefined && { notes: data.notes }),
+    ...(data.dueDate && { dueDate: new Date(data.dueDate) }),
   };
 
-  invoices.push(invoice);
-  writeJSON(path, invoices);
+  if (data.client?.name) patch.clientName = data.client.name;
+  if (data.client?.email !== undefined) patch.clientEmail = data.client.email;
+  if (data.status === "paid" && existing.status !== "paid") patch.paidAt = new Date();
 
-  return invoice;
+  return prisma.invoice.update({ where: { id }, data: patch });
 };
 
-export const getInvoices = () => readJSON(path);
-
-export const updateStatus = (id, status) => {
-  const invoices = readJSON(path);
-
-  const invoice = invoices.find(i => i.id === id);
+export const updateStatus = async (id, status) => {
+  const patch = { status };
+  if (status === "paid") patch.paidAt = new Date();
+  const invoice = await prisma.invoice.findUnique({ where: { id } });
   if (!invoice) throw new Error("Facture introuvable");
-
-  invoice.status = status;
-  writeJSON(path, invoices);
-
-  return invoice;
+  return prisma.invoice.update({ where: { id }, data: patch });
 };
