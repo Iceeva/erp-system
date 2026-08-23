@@ -12,22 +12,46 @@ dotenv.config();
 
 const app = express();
 
+app.get("/api/health", (req, res) => res.json({ status: "ok", time: new Date().toISOString() }));
+
+app.get("/", (req, res) => {
+  res.json({
+    name: "ERP Pro API",
+    status: "online",
+    version: "2.0.0",
+    environment: process.env.NODE_ENV || "production",
+  });
+});
+
 // Nécessaire derrière le proxy de Vercel pour que req.ip / rate-limit fonctionnent correctement
 app.set("trust proxy", 1);
 
 const allowedOrigins = (process.env.CORS_ORIGIN || "http://localhost:5173")
   .split(",")
-  .map((o) => o.trim());
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
 app.use(
   cors({
-    origin: (origin, cb) => {
-      if (!origin || allowedOrigins.includes("*") || allowedOrigins.includes(origin)) {
-        return cb(null, true);
+    origin: (origin, callback) => {
+      // Requêtes sans Origin : health checks, outils backend, etc.
+      if (!origin) {
+        return callback(null, true);
       }
-      cb(new Error("Non autorisé par la politique CORS"));
+
+      if (allowedOrigins.includes("*") || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      console.error(`❌ CORS refusé : ${origin}`);
+
+      return callback(
+        new Error(`Origine non autorisée par CORS : ${origin}`)
+      );
     },
     credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
   })
 );
 app.use(express.json({ limit: "10mb" }));

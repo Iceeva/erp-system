@@ -21,10 +21,17 @@ class ChatService {
   connect(userId) {
     if (!userId || this.socket) return;
 
+    if (import.meta.env.PROD) {
+      console.warn(
+        "Socket.IO désactivé en production : backend déployé sur Vercel.",
+      );
+      return;
+    }
+
     const wsUrl = import.meta.env.VITE_WS_URL || "http://localhost:5000";
-    
+
     this.socket = io(wsUrl, {
-      transports: ["websocket", "polling"]
+      transports: ["websocket", "polling"],
     });
 
     this.socket.on("connect", () => {
@@ -66,10 +73,10 @@ class ChatService {
    */
   sendMessage(message) {
     if (!this.socket) return;
-    
+
     this.socket.emit("sendMessage", {
       ...message,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     });
   }
 
@@ -87,7 +94,9 @@ class ChatService {
   onMessage(callback) {
     this.messageListeners.push(callback);
     return () => {
-      this.messageListeners = this.messageListeners.filter(l => l !== callback);
+      this.messageListeners = this.messageListeners.filter(
+        (l) => l !== callback,
+      );
     };
   }
 
@@ -97,7 +106,7 @@ class ChatService {
   onTyping(callback) {
     this.typingListeners.push(callback);
     return () => {
-      this.typingListeners = this.typingListeners.filter(l => l !== callback);
+      this.typingListeners = this.typingListeners.filter((l) => l !== callback);
     };
   }
 
@@ -107,20 +116,20 @@ class ChatService {
   onOnlineStatus(callback) {
     this.onlineListeners.push(callback);
     return () => {
-      this.onlineListeners = this.onlineListeners.filter(l => l !== callback);
+      this.onlineListeners = this.onlineListeners.filter((l) => l !== callback);
     };
   }
 
   notifyMessageListeners(message) {
-    this.messageListeners.forEach(cb => cb(message));
+    this.messageListeners.forEach((cb) => cb(message));
   }
 
   notifyTypingListeners(data) {
-    this.typingListeners.forEach(cb => cb(data));
+    this.typingListeners.forEach((cb) => cb(data));
   }
 
   notifyOnlineListeners(userId, isOnline) {
-    this.onlineListeners.forEach(cb => cb(userId, isOnline));
+    this.onlineListeners.forEach((cb) => cb(userId, isOnline));
   }
 
   /**
@@ -133,7 +142,9 @@ class ChatService {
       const response = await API.get(`/messages?user1=${user1}&user2=${user2}`);
       return response.data;
     } catch (error) {
-      throw new Error(error.message || "Erreur lors du chargement des messages");
+      throw new Error(
+        error.message || "Erreur lors du chargement des messages",
+      );
     }
   }
 
@@ -146,7 +157,9 @@ class ChatService {
       this.contacts = response.data;
       return this.contacts;
     } catch (error) {
-      throw new Error(error.message || "Erreur lors du chargement des contacts");
+      throw new Error(
+        error.message || "Erreur lors du chargement des contacts",
+      );
     }
   }
 

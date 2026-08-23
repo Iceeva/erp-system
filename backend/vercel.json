@@ -4,11 +4,19 @@
   "buildCommand": "npx prisma generate",
   "functions": {
     "api/index.js": {
+      "runtime": "nodejs22.x",
       "memory": 1024,
-      "maxDuration": 15
+      "maxDuration": 30
     }
   },
   "rewrites": [
-    { "source": "/(.*)", "destination": "/api/index.js" }
+    {
+      "source": "/api/:path*",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/",
+      "destination": "/api/index.js"
+    }
   ]
 }
